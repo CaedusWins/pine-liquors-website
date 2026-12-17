@@ -20,7 +20,17 @@
 
 * { box-sizing: border-box; }
 
-html { scroll-behavior: smooth; scrollbar-color: var(--border-light) var(--bg); scrollbar-width: thin; }
+html {
+  scroll-behavior: smooth;
+  scrollbar-color: var(--border-light) var(--bg);
+  scrollbar-width: thin;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Anchored sections land below the sticky header, not under it */
+section[id], footer[id] { scroll-margin-top: 72px; }
 
 ::-webkit-scrollbar { width: 10px; }
 ::-webkit-scrollbar-track { background: var(--bg); }
@@ -71,42 +81,82 @@ a:hover { text-decoration: underline; }
   padding: 0 24px;
 }
 
-/* Scroll-reveal */
-.reveal {
+/* Accessibility helpers */
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip-link {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 3000;
+  padding: 10px 16px;
+  border-radius: 8px;
+  background: var(--gold-light);
+  color: #14110f;
+  font-weight: 600;
+  transform: translateY(-150%);
+  transition: transform 0.2s ease;
+}
+.skip-link:focus { transform: none; text-decoration: none; }
+main:focus { outline: none; }
+
+:focus-visible {
+  outline: 2px solid var(--gold-light);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+/* Scroll-reveal — content is only hidden when JS is running to reveal it */
+.js .reveal {
   opacity: 0;
   transform: translateY(28px);
   transition: opacity 0.7s var(--ease), transform 0.7s var(--ease);
 }
-.reveal.is-visible { opacity: 1; transform: none; }
+.js .reveal.is-visible { opacity: 1; transform: none; }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .reveal { opacity: 1; transform: none; transition: none; }
+  .js .reveal { opacity: 1; transform: none; transition: none; }
   .btn, .card, a { transition: none; }
   .selection__item img { transition: none; }
   .selection__item:hover img { transform: none; }
-  .hero__title .line > span { opacity: 1; transform: none; transition: none; }
+  .js .hero__title .line > span { opacity: 1; transform: none; transition: none; }
   .hero__spotlight { display: none; }
+  .status-dot { animation: none; }
 }
 
-/* Age gate */
+/* Age gate — shown only while <html> has .age-pending (set in <head>) */
 .age-gate {
   position: fixed;
   inset: 0;
-  background: #0a0807;
-  display: flex;
+  background:
+    radial-gradient(60% 50% at 50% 40%, rgba(205, 155, 74, 0.1), transparent 70%),
+    #0a0807;
+  display: none;
   align-items: center;
   justify-content: center;
   z-index: 1000;
   padding: 24px;
 }
-
-.age-gate[hidden] { display: none; }
+.age-pending .age-gate { display: flex; }
+.age-pending body { overflow: hidden; }
 
 .age-gate__box {
   text-align: center;
   max-width: 420px;
 }
+
+.age-gate__mark { display: block; margin: 0 auto 20px; border-radius: 12px; }
 
 .age-gate__brand {
   letter-spacing: 0.2em;
@@ -114,6 +164,8 @@ a:hover { text-decoration: underline; }
   font-size: 0.85rem;
   margin-bottom: 24px;
 }
+
+.age-gate__title { font-size: clamp(1.8rem, 6vw, 2.2rem); font-weight: 500; }
 
 .age-gate__sub { color: var(--text-dim); }
 
@@ -142,6 +194,7 @@ a:hover { text-decoration: underline; }
   transition: background 0.2s var(--ease), border-color 0.2s var(--ease), transform 0.2s var(--ease), box-shadow 0.2s var(--ease);
 }
 .btn:hover { text-decoration: none; transform: translateY(-2px); }
+.btn:focus-visible { border-radius: 999px; }
 
 .btn--gold {
   background: linear-gradient(135deg, var(--gold-light), var(--gold));
@@ -241,6 +294,40 @@ a:hover { text-decoration: underline; }
 }
 .nav a:hover::after { right: 0; }
 
+/* Mobile menu button (shown ≤800px, see Responsive) */
+.nav-toggle {
+  display: none;
+  position: relative;
+  width: 44px;
+  height: 44px;
+  margin-right: -8px;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text);
+  cursor: pointer;
+}
+.nav-toggle__bars,
+.nav-toggle__bars::before,
+.nav-toggle__bars::after,
+.nav-toggle__mid {
+  position: absolute;
+  left: 11px;
+  width: 22px;
+  height: 2px;
+  border-radius: 2px;
+  background: currentColor;
+  transition: transform 0.25s var(--ease), opacity 0.2s ease;
+}
+.nav-toggle__bars { top: 21px; background: transparent; left: 0; width: 100%; height: 2px; }
+.nav-toggle__bars::before { content: ''; top: -7px; }
+.nav-toggle__mid { top: 0; }
+.nav-toggle__bars::after { content: ''; top: 7px; }
+.nav-toggle[aria-expanded="true"] .nav-toggle__bars::before { transform: translateY(7px) rotate(45deg); }
+.nav-toggle[aria-expanded="true"] .nav-toggle__mid { opacity: 0; }
+.nav-toggle[aria-expanded="true"] .nav-toggle__bars::after { transform: translateY(-7px) rotate(-45deg); }
+
 /* Status dot */
 .status-dot {
   display: inline-block;
@@ -257,6 +344,15 @@ a:hover { text-decoration: underline; }
   50% { box-shadow: 0 0 0 6px rgba(111, 207, 151, 0.08); }
 }
 
+/* Live open/closed status (text set by script.js) */
+.store-status { display: inline-flex; align-items: center; }
+.store-status--inline { margin: 4px 0 0; color: var(--text-dim); font-size: 0.9rem; }
+.is-closed .status-dot {
+  background: #d9826b;
+  box-shadow: 0 0 0 3px rgba(217, 130, 107, 0.2);
+  animation: none;
+}
+
 /* Hero */
 .hero {
   position: relative;
@@ -265,7 +361,13 @@ a:hover { text-decoration: underline; }
   border-bottom: 1px solid var(--border);
 }
 
+/*
+ * Photo backgrounds use WebP copies from assets/web/ (regenerate with
+ * scripts/make-image-variants.ps1). --img is swapped for a smaller file
+ * on phones in the Responsive section below.
+ */
 .hero__photo {
+  --img: url("assets/web/spirits-aisle-wide-1920.webp");
   position: absolute;
   inset: 0;
   z-index: 0;
@@ -273,7 +375,7 @@ a:hover { text-decoration: underline; }
     linear-gradient(to bottom, transparent 55%, rgba(16, 13, 12, 0.55) 84%, var(--bg) 100%),
     radial-gradient(120% 120% at 12% 30%, transparent 30%, rgba(10, 8, 7, 0.5) 100%),
     linear-gradient(112deg, rgba(16, 13, 12, 0.95) 0%, rgba(16, 13, 12, 0.82) 44%, rgba(16, 13, 12, 0.55) 100%),
-    url("assets/spirits-aisle-wide.jpg") center / cover no-repeat;
+    var(--img) center / cover no-repeat;
   filter: contrast(1.06) saturate(1.12);
   pointer-events: none;
 }
@@ -347,19 +449,19 @@ a:hover { text-decoration: underline; }
   font-weight: 500;
   letter-spacing: -0.02em;
 }
-.hero__title.reveal { opacity: 1; transform: none; }
+.js .hero__title.reveal { opacity: 1; transform: none; }
 
 .hero__title .line {
   display: block;
   overflow: hidden;
 }
-.hero__title .line > span {
-  display: inline-block;
+.hero__title .line > span { display: inline-block; }
+.js .hero__title .line > span {
   opacity: 0;
   transform: translateY(110%);
   transition: opacity 0.7s var(--ease), transform 0.7s var(--ease);
 }
-.hero__title.is-visible .line > span { opacity: 1; transform: translateY(0); }
+.js .hero__title.is-visible .line > span { opacity: 1; transform: translateY(0); }
 .hero__title.is-visible .line:nth-child(2) > span { transition-delay: 0.1s; }
 
 .hero__sub { color: var(--text-dim); font-size: 1.2rem; max-width: 46ch; }
@@ -394,7 +496,7 @@ a:hover { text-decoration: underline; }
   line-height: 1;
   color: var(--gold-light);
 }
-.hero__card-stars { color: var(--gold); letter-spacing: 2px; font-size: 1rem; }
+.hero__card-stars { color: var(--gold); letter-spacing: 2px; font-size: 1rem; line-height: 1.3; }
 .hero__card-count { display: block; color: var(--text-dim); font-size: 0.8rem; letter-spacing: 0; margin-top: 4px; }
 
 .hero__card-divider {
@@ -421,6 +523,7 @@ a:hover { text-decoration: underline; }
 
 /* Full-bleed interior "ambiance" band */
 .ambiance {
+  --img: url("assets/web/interior-ambiance-1920.webp");
   position: relative;
   min-height: 48vh;
   display: flex;
@@ -429,7 +532,7 @@ a:hover { text-decoration: underline; }
   background:
     radial-gradient(135% 105% at 50% 4%, transparent 46%, rgba(10, 8, 7, 0.38) 100%),
     linear-gradient(to top, rgba(16, 13, 12, 0.94) 0%, rgba(16, 13, 12, 0.3) 46%, rgba(16, 13, 12, 0.55) 100%),
-    url('assets/interior-ambiance.jpg') 28% 38% / cover no-repeat;
+    var(--img) 28% 38% / cover no-repeat;
   border-top: 1px solid var(--border);
   border-bottom: 1px solid var(--border);
 }
@@ -563,8 +666,9 @@ a:hover { text-decoration: underline; }
   transform: translateY(-6px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
   border-color: var(--gold);
   box-shadow: var(--shadow);
-  text-decoration: none;
 }
+
+.shop__cta { margin: 28px 0 0; color: var(--text-dim); }
 
 .card__image {
   position: relative;
@@ -587,24 +691,28 @@ a:hover { text-decoration: underline; }
     linear-gradient(to top, rgba(8, 6, 5, 0.32), transparent 46%);
 }
 .card__image--wine {
+  --img: url("assets/web/category-wine-1200.webp");
   background:
     linear-gradient(160deg, rgba(46, 14, 22, 0.6), rgba(20, 10, 12, 0.4)),
-    url('assets/category-wine.jpg') center/cover no-repeat;
+    var(--img) center/cover no-repeat;
 }
 .card__image--spirits {
+  --img: url("assets/web/category-spirits-800.webp");
   background:
     linear-gradient(160deg, rgba(28, 20, 6, 0.6), rgba(18, 14, 5, 0.4)),
-    url('assets/category-spirits.jpg') center/cover no-repeat;
+    var(--img) center/cover no-repeat;
 }
 .card__image--beer {
+  --img: url("assets/web/category-beer-800.webp");
   background:
     linear-gradient(160deg, rgba(24, 18, 4, 0.6), rgba(16, 12, 4, 0.4)),
-    url('assets/category-beer.jpg') center 20% / cover no-repeat;
+    var(--img) center 20% / cover no-repeat;
 }
 .card__image--mixers {
+  --img: url("assets/web/category-mixers-800.webp");
   background:
     linear-gradient(160deg, rgba(8, 26, 20, 0.6), rgba(6, 16, 13, 0.4)),
-    url('assets/category-mixers.jpg') center/cover no-repeat;
+    var(--img) center/cover no-repeat;
 }
 .card--feature .card__image { aspect-ratio: auto; height: 100%; min-height: 260px; }
 
@@ -616,20 +724,6 @@ a:hover { text-decoration: underline; }
   transition: transform 0.3s var(--ease);
 }
 .card:hover .card__icon { transform: scale(1.1) translateY(-4px); }
-
-.card__arrow {
-  position: absolute;
-  z-index: 1;
-  bottom: 16px;
-  left: 20px;
-  font-size: 0.85rem;
-  font-weight: 600;
-  color: var(--gold-light);
-  opacity: 0;
-  transform: translateY(8px);
-  transition: opacity 0.25s var(--ease), transform 0.25s var(--ease);
-}
-.card:hover .card__arrow { opacity: 1; transform: translateY(0); }
 
 .card__body { padding: 20px; }
 .card h3 { font-size: 1.15rem; margin: 0 0 8px; }
@@ -646,8 +740,10 @@ a:hover { text-decoration: underline; }
 .location__details h3 { font-size: 1rem; color: var(--gold-light); margin-top: 24px; }
 .location__details h3:first-child { margin-top: 0; }
 .hours { border-collapse: collapse; margin-bottom: 8px; }
-.hours td { padding: 4px 0; }
-.hours td:first-child { padding-right: 24px; color: var(--text-dim); }
+.hours th, .hours td { padding: 4px 0; text-align: left; }
+.hours th { padding-right: 24px; color: var(--text-dim); font-weight: 400; }
+.location__details address { font-style: normal; margin: 0 0 1em; }
+.location__actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px; }
 .location__map {
   position: relative;
   aspect-ratio: 4/3;
@@ -717,6 +813,7 @@ a:hover { text-decoration: underline; }
 
 .reviews__list { display: grid; gap: 20px; }
 .review-card {
+  margin: 0;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
@@ -772,26 +869,133 @@ a:hover { text-decoration: underline; }
   .selection__grid { grid-template-columns: repeat(2, 1fr); }
 }
 
+/* Phone quick-action bar (Call / Directions / Hours) — hidden on desktop */
+.action-bar { display: none; }
+
 @media (max-width: 800px) {
-  .nav { display: none; }
-  .bento { grid-template-columns: repeat(2, 1fr); }
+  /* Header: wordmark + menu button; Call lives in the bottom action bar */
+  .header__inner,
+  .header.is-scrolled .header__inner { padding: 10px 20px; gap: 12px; flex-wrap: wrap; }
+  .wordmark { flex: 1; font-size: 1rem; white-space: nowrap; }
+  .header__call { display: none; }
+  .js .nav-toggle { display: block; }
+
+  /* Without JS the links simply wrap under the wordmark; with JS they
+     become a drop-down panel opened by the menu button. */
+  .nav { flex-basis: 100%; flex-wrap: wrap; gap: 8px 20px; justify-content: flex-start; }
+  .js .nav {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    flex-direction: column;
+    gap: 0;
+    padding: 8px 20px 16px;
+    background: rgba(16, 13, 12, 0.97);
+    border-bottom: 1px solid var(--border);
+    box-shadow: 0 24px 40px -24px rgba(0, 0, 0, 0.9);
+  }
+  .js .nav.is-open { display: flex; }
+  .js .nav a {
+    padding: 14px 4px;
+    font-size: 1.1rem;
+    color: var(--text);
+    border-bottom: 1px solid var(--border);
+  }
+  .js .nav a:last-child { border-bottom: 0; }
+  .js .nav a::after { display: none; }
+
+  .bento { grid-template-columns: repeat(2, 1fr); gap: 14px; }
   .card--feature { grid-column: span 2; grid-row: span 1; }
   .card--feature .card__image { aspect-ratio: 16/9; min-height: 0; }
-  .location { grid-template-columns: 1fr; }
-  .location__map { aspect-ratio: 16/9; }
+  .card__body { padding: 16px; }
+  .card__image--wine { --img: url("assets/web/category-wine-800.webp"); }
+
+  .section { padding: 72px 0; }
+  .location { grid-template-columns: 1fr; gap: 32px; }
+  .location__map { aspect-ratio: 4/3; }
   .location__storefront img { height: 220px; }
-  .hero { padding: 120px 0 80px; }
+  .location__actions .btn { flex: 1 1 auto; text-align: center; }
+
+  .hero { padding: 48px 0 64px; }
+  .hero__grid { gap: 36px; }
   .hero__photo {
+    --img: url("assets/web/spirits-aisle-wide-800.webp");
     background:
       linear-gradient(180deg, rgba(16, 13, 12, 0.86) 0%, rgba(16, 13, 12, 0.78) 55%, rgba(16, 13, 12, 0.6) 100%),
-      url("assets/spirits-aisle-wide.jpg") center / cover no-repeat;
+      var(--img) center / cover no-repeat;
   }
+  .hero__actions { flex-wrap: wrap; gap: 20px 28px; margin-top: 28px; }
+  .hero__card { max-width: none; padding: 24px; }
+
+  .ambiance { --img: url("assets/web/interior-ambiance-1200.webp"); min-height: 380px; }
+
+  .review-card { padding: 22px 24px; }
+  .review-card__quote { font-size: 1.1rem; }
+
   .footer__inner { flex-direction: column; }
   .footer__responsible { text-align: left; }
+  /* leave room so the action bar never covers the footer */
+  .footer { padding-bottom: calc(56px + 76px + env(safe-area-inset-bottom)); }
+
+  .action-bar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 150;
+    display: grid;
+    grid-template-columns: 1fr 1.3fr 1fr;
+    gap: 8px;
+    padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+    background: rgba(16, 13, 12, 0.88);
+    backdrop-filter: blur(14px) saturate(140%);
+    -webkit-backdrop-filter: blur(14px) saturate(140%);
+    border-top: 1px solid var(--border);
+  }
+  .action-bar__item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    min-height: 52px;
+    border-radius: 12px;
+    border: 1px solid var(--border-light);
+    color: var(--text);
+    font-size: 0.78rem;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .action-bar__item:hover { text-decoration: none; }
+  .action-bar__item svg { width: 20px; height: 20px; fill: var(--gold-light); }
+  .action-bar__item--primary {
+    border-color: transparent;
+    background: linear-gradient(135deg, var(--gold-light), var(--gold));
+    color: #14110f;
+  }
+  .action-bar__item--primary svg { fill: #14110f; }
+  .action-bar__item.is-closed svg { fill: #d9826b; }
+  .nav-open .action-bar,
+  .age-pending .action-bar { display: none; }
 }
 
 @media (max-width: 560px) {
-  .selection__grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  .container { padding: 0 20px; }
+  .selection__grid { grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 32px; }
+  .selection__item { height: 240px; }
+  .selection__item figcaption { padding: 24px 12px 12px; font-size: 0.85rem; }
+  .bento { grid-template-columns: 1fr; }
+  .card--feature { grid-column: auto; }
+  .card__image { aspect-ratio: 16/9; }
+  .reviews__big-number { font-size: 4rem; }
+  .reviews__watermark { font-size: 14rem; }
+}
+
+@media (max-width: 360px) {
+  .wordmark { font-size: 0.9rem; letter-spacing: 0.02em; }
+  .hero__title { font-size: 2.25rem; }
 }
 
 /* Cursor-driven effects (tilt, magnetic buttons, spotlight) don't apply on touch */
