@@ -21,7 +21,8 @@ exist locally, both from after the rename. **This file is the only durable
 record of anything decided before that point** — raw chat history is not a
 fallback for pre-rename decisions the way it is for post-rename ones.
 
-Last updated: 2026-12-18 — **WordPress theme v1.0.0 built and tested** (see
+Last updated: 2026-12-18 — age gate made fail-safe (works without
+script.js), after the **WordPress theme v1.0.0** was built and tested (see
 "WordPress theme" under Direction; launch steps in `docs/LAUNCH.md`).
 Earlier the same day: prototype final polish (hours read from the page,
 map badge moved, 404 page, CI actions bumped to v5. Before that, 2026-12-17:
@@ -148,6 +149,16 @@ confirmed details came from:
     never see a flash of it. The site is no longer `hidden` behind it —
     it's `inert` while the gate is up, so no-JS visitors and crawlers
     get the content. Gate is a proper `role="dialog"` with focus on Yes.
+    **Fail-safe (2026-12-18):** the inline `<head>` script now owns the
+    whole gate (Yes/No clicks, `inert`, focus), so the gate can never trap
+    a visitor if `script.js` fails to load. It fires `pl:age-ok` and
+    `script.js` starts the site on that. If `script.js` never ran by
+    `window.load`, the head script drops `html.js` so nothing stays hidden
+    waiting for an animation. The script is inlined in two places
+    (`prototype/index.html`, `theme/inc/head.php`) and marked
+    `KEEP IN SYNC`; `sync_theme_assets.py --check` (CI) fails if they
+    differ. (Found in a smoke test: the desktop app's browser pane blocks
+    scripts on `file://` pages, which left the gate unclickable.)
   - **Progressive enhancement:** `.reveal` and the hero line animation
     only hide content under `html.js`, and rating numbers ship as the
     real "4.1" (count-up resets to 0 only when motion is allowed — it

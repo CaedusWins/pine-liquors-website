@@ -12,19 +12,55 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Runs before first paint: flags JS (content is only hidden for animation
- * when JS can reveal it) and shows the age gate unless this visitor
- * confirmed 21+ within the last 30 days. Same logic as the prototype.
+ * Runs before first paint: flags JS, shows the age gate unless this
+ * visitor confirmed 21+ within the last 30 days, and handles the gate's
+ * buttons itself so the gate never depends on site.js loading. Must stay
+ * identical to the inline script in prototype/index.html.
  */
 function pine_liquors_head_prepaint() {
 	?>
 <script>
 (function () {
-	var root = document.documentElement;
-	root.classList.add('js');
-	var ok = false;
-	try { ok = Date.now() - Number(localStorage.getItem('pl-age-ok')) < 2592000000; } catch (e) { /* storage blocked */ }
-	if (!ok) root.classList.add('age-pending');
+  // KEEP IN SYNC: prototype/index.html <head> and theme/inc/head.php.
+  // Runs before first paint. Owns the whole age gate, so it works even if
+  // script.js never loads (blocked, flaky connection, bad deploy).
+  var root = document.documentElement;
+  var KEY = 'pl-age-ok';
+  root.classList.add('js');
+  var ok = false;
+  try { ok = Date.now() - Number(localStorage.getItem(KEY)) < 2592000000; } catch (e) { /* storage blocked */ }
+  if (!ok) root.classList.add('age-pending');
+
+  document.addEventListener('click', function (e) {
+    var btn = e.target.closest ? e.target.closest('#age-yes, #age-no') : null;
+    if (!btn) return;
+    if (btn.id === 'age-yes') {
+      try { localStorage.setItem(KEY, String(Date.now())); } catch (err) { /* storage blocked */ }
+      root.classList.remove('age-pending');
+      var site = document.getElementById('site');
+      if (site) site.inert = false;
+      var main = document.getElementById('main');
+      if (main) main.focus({ preventScroll: true });
+      document.dispatchEvent(new Event('pl:age-ok'));
+    } else {
+      btn.parentNode.hidden = true;
+      document.getElementById('age-blocked').hidden = false;
+    }
+  });
+
+  document.addEventListener('DOMContentLoaded', function () {
+    if (!root.classList.contains('age-pending')) return;
+    var site = document.getElementById('site');
+    if (site) site.inert = true;
+    var yes = document.getElementById('age-yes');
+    if (yes) yes.focus();
+  });
+
+  // If script.js never ran, fall back to the no-JS layout (nothing hidden
+  // waiting for an animation, menu links shown inline).
+  window.addEventListener('load', function () {
+    if (!window.plSiteLoaded) root.classList.remove('js');
+  });
 })();
 </script>
 	<?php

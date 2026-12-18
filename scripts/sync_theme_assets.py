@@ -14,6 +14,7 @@ Mapping (theme paths are relative to theme/):
     the icons, share image and the JPG fallbacks used by <img> -> assets/
 """
 import filecmp
+import re
 import shutil
 import sys
 from pathlib import Path
@@ -45,7 +46,26 @@ def pairs():
         yield src, THEME / "assets" / "web" / src.name
 
 
+def inline_gate_scripts_match() -> bool:
+    """The pre-paint age-gate script is inlined in two places (it has to run
+    before first paint, so it can't be a shared file). Compare them."""
+    pattern = re.compile(r"\(function \(\) \{\s*// KEEP IN SYNC.*?\}\)\(\);", re.S)
+    found = []
+    for path in (PROTO / "index.html", THEME / "inc" / "head.php"):
+        m = pattern.search(path.read_text(encoding="utf-8"))
+        if not m:
+            print(f"age-gate script not found in {path.relative_to(ROOT).as_posix()}")
+            return False
+        found.append(re.sub(r"\s+", " ", m.group(0)))
+    if found[0] != found[1]:
+        print("age-gate <head> script differs between prototype/index.html and theme/inc/head.php")
+        return False
+    return True
+
+
 def main(check: bool) -> int:
+    if not inline_gate_scripts_match():
+        return 1
     stale = []
     expected = set()
     for src, dst in pairs():
