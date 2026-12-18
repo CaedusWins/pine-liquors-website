@@ -1,6 +1,4 @@
 const root = document.documentElement;
-const site = document.getElementById('site');
-const AGE_KEY = 'pl-age-ok';
 
 function initSite() {
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -218,28 +216,14 @@ function initMagneticButtons() {
   });
 }
 
-/* ---------- Age gate + start-up ----------
+/* ---------- Start-up ----------
    Kept at the end of the file so every const/function above is defined
-   before initSite() can run. */
-// The <head> script adds .age-pending when this visitor hasn't confirmed
-// 21+ in the last 30 days. Otherwise the site starts straight away.
+   before initSite() can run. The age gate itself is handled by the inline
+   <head> script (so it works even if this file fails to load); it fires
+   "pl:age-ok" when the visitor confirms. */
+window.plSiteLoaded = true;
 if (root.classList.contains('age-pending')) {
-  const yes = document.getElementById('age-yes');
-  site.inert = true;
-  yes.focus();
-
-  yes.addEventListener('click', () => {
-    try { localStorage.setItem(AGE_KEY, String(Date.now())); } catch (e) { /* storage blocked */ }
-    root.classList.remove('age-pending');
-    site.inert = false;
-    initSite();
-    document.getElementById('main').focus({ preventScroll: true });
-  });
-
-  document.getElementById('age-no').addEventListener('click', () => {
-    document.querySelector('.age-gate__actions').hidden = true;
-    document.getElementById('age-blocked').hidden = false;
-  });
+  document.addEventListener('pl:age-ok', initSite, { once: true });
 } else {
   initSite();
 }
