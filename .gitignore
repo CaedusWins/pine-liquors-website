@@ -15,3 +15,9 @@ node_modules/
 # Full-resolution source photos (local backup only) -- web-optimized
 # copies of these live directly in prototype/assets/, committed normally.
 prototype/assets/originals/
+
+# Local dev WordPress secrets (see dev/.env.example)
+dev/.env
+
+# Built theme zip (scripts/build_theme_zip.py)
+dist/

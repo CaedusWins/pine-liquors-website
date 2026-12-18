@@ -36,8 +36,19 @@ jobs:
           php-version: "8.2"
       - run: find theme -name "*.php" -print0 | xargs -0 -n1 php -l
 
+  theme-sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      # theme/site.css, site.js and theme/assets/ are copies of the
+      # prototype's; fail if someone edited one side without re-syncing.
+      - run: python scripts/sync_theme_assets.py --check
+
   deploy-prototype:
-    needs: [lint, php-lint]
+    needs: [lint, php-lint, theme-sync]
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     environment:

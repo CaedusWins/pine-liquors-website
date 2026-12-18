@@ -1,5 +1,68 @@
 /*
-Theme Name: Web Dev Exploration
-Description: Starting-point custom theme. Placeholder — rename and flesh out once the site direction is settled.
-Version: 0.1.0
+Theme Name: Pine Liquors & Spirits
+Theme URI: https://github.com/CaedusWins/pine-liquors-website
+Author: Pine Liquors & Spirits
+Description: Custom one-page theme for Pine Liquors & Spirits in Pine, Colorado. Store details (hours, phone, address, reviews, category blurbs) are edited under Appearance → Customize → Store details. The front-end design lives in site.css / site.js, synced from the repo's prototype/ by scripts/sync_theme_assets.py — edit the prototype, then re-sync; don't edit site.css or site.js here by hand.
+Version: 1.0.0
+Requires at least: 6.4
+Requires PHP: 8.0
+License: Proprietary — all rights reserved
+Text Domain: pine-liquors
 */
+
+/*
+ * WordPress-only additions. Everything shared with the prototype is in
+ * site.css; this file holds only what WordPress pages need on top of it
+ * (regular pages/posts, the 404 page, block content).
+ */
+
+.page-shell { padding: 72px 0 110px; min-height: 55vh; }
+.page-shell .container { max-width: 760px; }
+.page-shell__title {
+  font-size: clamp(2rem, 4vw, 2.8rem);
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  margin-bottom: 0.6em;
+}
+.page-shell__meta { color: var(--text-dim); font-size: 0.9rem; margin-top: -0.8em; }
+
+.entry-content { color: var(--text); font-size: 1.05rem; }
+.entry-content > * + * { margin-top: 1.1em; }
+.entry-content p { margin: 0; }
+.entry-content h2, .entry-content h3 { margin-top: 1.6em; }
+.entry-content a { text-decoration: underline; text-underline-offset: 3px; }
+.entry-content ul, .entry-content ol { padding-left: 1.3em; }
+.entry-content img, .entry-content figure { max-width: 100%; height: auto; border-radius: var(--radius); }
+.entry-content blockquote {
+  margin-left: 0;
+  padding-left: 20px;
+  border-left: 2px solid var(--gold);
+  font-family: var(--font-display);
+  font-style: italic;
+}
+.entry-content .wp-block-button__link {
+  border-radius: 999px;
+  background: linear-gradient(135deg, var(--gold-light), var(--gold));
+  color: #14110f;
+  text-decoration: none;
+}
+.alignwide { max-width: 1112px; }
+.alignfull { max-width: none; }
+.aligncenter { margin-left: auto; margin-right: auto; }
+.screen-reader-text { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+.post-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 28px; }
+.post-list__item h2 { font-size: 1.5rem; margin-bottom: 0.3em; }
+.post-list__item h2 a { color: var(--text); }
+.post-list__item p { color: var(--text-dim); margin: 0; }
+.pagination { margin-top: 40px; display: flex; gap: 16px; }
+
+.not-found { text-align: center; }
+.not-found .page-shell__title { margin-top: 0.4em; }
+.not-found p { color: var(--text-dim); }
+.not-found .btn { margin-top: 12px; }
+
+/* WordPress admin bar sits above the sticky header when logged in */
+.admin-bar .header { top: 32px; }
+@media (max-width: 782px) { .admin-bar .header { top: 46px; } }
+@media (max-width: 600px) { .admin-bar .header { top: 0; } }
