@@ -1,36 +1,36 @@
 # Pine Liquors & Spirits — Website
 
-Website project for Pine Liquors & Spirits, a liquor store in Pine, Colorado. Target stack: WordPress, hosted on AWS EC2, with a custom theme.
+Website for Pine Liquors & Spirits, a liquor store in Pine, Colorado. Production target: a custom WordPress theme, hosted on AWS.
 
 ## Status
 
-Early prototype phase. A static HTML/CSS/JS mockup (`prototype/`) is being used to iterate quickly on layout, branding, and content structure before committing to WordPress theme development. Nothing here is production-ready yet.
+- **WordPress theme (`theme/`) — complete (v1.0.0).** It's the full one-page site: mobile menu, live open/closed status, age gate, and SEO/social tags. Store details (hours, phone, address, rating, reviews, category text) are editable in **Appearance → Customize → Store details**. Tested on WordPress 6 / PHP 8.2 in Docker.
+- **Prototype (`prototype/`)** — the static version of the same design, live at **https://caeduswins.github.io/pine-liquors-website/** (auto-deployed from `main`). Still the fastest place to iterate on the design.
+- **Not done:** hosting and domain. Those need an account and payment from the owner. **See [`docs/LAUNCH.md`](docs/LAUNCH.md)** for the step-by-step launch checklist.
 
-**Live prototype preview:** https://caeduswins.github.io/pine-liquors-website/ — auto-deployed from `prototype/` on every push to `main` (see CI below). This repo is public so GitHub Pages can serve it; the eventual production site will move to WordPress on EC2.
+The project history, decisions and open items are in [`PROJECT_CONTEXT.md`](PROJECT_CONTEXT.md).
 
-## What's tracked here
+## What's here
 
-Only custom code belongs in this repo — WordPress core and third-party plugins are not version-controlled here; they're expected to be managed by the hosting/deploy setup on EC2 instead.
+- `prototype/` — static HTML/CSS/JS version. No build step; serve the folder with any static server (e.g. `python -m http.server --directory prototype`).
+- `theme/` — the WordPress theme. `site.css`, `site.js` and `assets/` are **copies** of the prototype's files. Edit the prototype, then run `python scripts/sync_theme_assets.py`. Don't edit those three directly.
+- `scripts/` — `make-image-variants.ps1` (WebP sizes, icons, share image; needs ImageMagick), `sync_theme_assets.py` (prototype → theme), `build_theme_zip.py` (makes `dist/pine-liquors-theme.zip` for upload).
+- `dev/` — Docker Compose for a local WordPress at http://localhost:8080 with the theme mounted.
+- `docs/LAUNCH.md` — how to put the site live.
 
-- `prototype/` — static HTML/CSS/JS mockup. No build step and no dependencies to *run* it — open `prototype/index.html` directly in a browser, or serve the folder with any static file server.
-- `theme/` — custom WordPress theme (styles, templates, functions). This is where the site will eventually live once the design direction from the prototype is settled and ported over.
+WordPress core, plugins and uploads are not tracked here; they live on the server.
 
-## Branching
+## CI (`.github/workflows/ci.yml`)
 
-- `main` is the only branch in active use. Work happens directly on it (or short-lived feature branches merged back in) — no separate long-running deployment branch exists yet since there's no deployment pipeline yet.
+On every push and PR to `main`:
 
-## CI
+- `lint` — `html-validate` on the prototype's HTML, `stylelint` on its CSS.
+- `php-lint` — `php -l` on every theme PHP file.
+- `theme-sync` — fails if `theme/` copies have drifted from `prototype/`.
+- `deploy-prototype` — on `main` only, after the above pass: publishes `prototype/` to GitHub Pages.
 
-Every push/PR to `main` runs automatically via GitHub Actions (`.github/workflows/ci.yml`):
+Run the lint locally with `npm ci && npm run lint`.
 
-- `lint` — validates `prototype/index.html` (`html-validate`) and `prototype/*.css` (`stylelint`). These are dev-only tooling (see `package.json`) — they don't ship with the site.
-- `php-lint` — runs `php -l` over `theme/*.php` to catch syntax errors early.
-- `deploy-prototype` — after both checks above pass, publishes `prototype/` to GitHub Pages.
+## Workflow
 
-To run the lint checks locally: `npm install`, then `npm run lint`.
-
-## Local setup
-
-**Prototype:** just open `prototype/index.html` in a browser, or serve the folder statically (e.g. `npx serve prototype`).
-
-**Theme (once there's something to run):** this repo holds theme code only, not a full WordPress install. To preview it, drop (or symlink) the `theme/` folder into `wp-content/themes/` of a local or remote WordPress install and activate it from the WordPress admin.
+Short-lived branch → PR → CI green → check it in a browser → merge. See "QA process" in `PROJECT_CONTEXT.md`.

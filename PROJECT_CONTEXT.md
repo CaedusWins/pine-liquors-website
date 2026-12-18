@@ -21,7 +21,9 @@ exist locally, both from after the rename. **This file is the only durable
 record of anything decided before that point** — raw chat history is not a
 fallback for pre-rename decisions the way it is for post-rename ones.
 
-Last updated: 2026-12-18 (prototype final polish: hours read from the page,
+Last updated: 2026-12-18 — **WordPress theme v1.0.0 built and tested** (see
+"WordPress theme" under Direction; launch steps in `docs/LAUNCH.md`).
+Earlier the same day: prototype final polish (hours read from the page,
 map badge moved, 404 page, CI actions bumped to v5. Before that, 2026-12-17:
 mobile + SEO + accessibility pass on branch
 `feat/mobile-seo-polish` — see "Mobile / SEO / accessibility pass" under
@@ -178,6 +180,42 @@ confirmed details came from:
     `aria-hidden`, reviews are `<blockquote>`s, hours row uses `<th>`.
   - `.claude/launch.json` serves `prototype/` on port 8420 for Claude's
     browser preview (`python -m http.server`).
+- **WordPress theme (2026-12-18, v1.0.0).** Classic PHP theme (not a
+  block theme). Classic is simpler for a fixed one-page design, and the
+  owner edits store facts in the Customizer rather than building pages.
+  - **One source of truth for the design:** the prototype. The theme's
+    `site.css` / `site.js` / `assets/` are byte-for-byte copies made by
+    `scripts/sync_theme_assets.py`; CI's `theme-sync` job fails on drift.
+    `style.css` is WordPress's required header file plus a few
+    WordPress-only styles (inner pages, posts, 404, admin bar offset).
+  - **Editable store details:** `inc/store.php` holds defaults (the
+    confirmed GBP facts) and `pine_liquors_store( $key )`; every template
+    reads through it. Customizer panel *Store details* has 3 sections /
+    22 settings: hours (24-hour HH:MM, validated; invalid input keeps
+    the old value), phone, address, rating (clamped 0–5), review count,
+    Google reviews link, two featured reviews, hero line, four category
+    blurbs, meta description. Hours flow to the body `data-hours-*`
+    attributes (live status), the hours table, footer and JSON-LD.
+    Clearing a field falls back to its default; it doesn't blank it.
+  - **SEO:** front-page `<title>` "Pine Liquors & Spirits — Liquor Store
+    in Pine, Colorado", meta description, canonical, OG/Twitter tags and
+    LiquorStore JSON-LD are printed by `inc/head.php`. The meta/OG part
+    switches off automatically if Yoast, Rank Math, AIOSEO or The SEO
+    Framework is active (JSON-LD stays). Emoji polyfill removed.
+  - **Menu:** if a WordPress menu is assigned to "Main menu" it's used
+    (top level only); otherwise the section links, which point at
+    `home/#section` from inner pages.
+  - **Templates:** `front-page.php` (the one-pager, markup mirrors
+    `prototype/index.html`), `singular.php` (pages/posts),
+    `index.php` (news/search/archives), `404.php`.
+  - **Tested (Docker, WordPress 6 / PHP 8.2, WP_DEBUG on):** home, an inner
+    page, search, feed and 404 render with zero PHP notices; all theme
+    assets 200; no console errors; phone and desktop layout match the
+    prototype; changing hours/phone/text via theme mods updates every spot
+    (including JSON-LD and tel: links); sanitizers unit-checked; the
+    Customizer panel builds (3 sections, 22 settings). Not yet tested: a
+    real host's upload limit for the ~11 MB zip (see LAUNCH.md for the
+    workaround).
 - **Repo visibility is public.** It started private; GitHub Pages does
   not work on private repos on the free GitHub plan, so — after
   confirming with the user — the repo was made public specifically to
@@ -190,8 +228,8 @@ Local path: `c:\Development\pine-liquors-website` (git repo root; renamed
 from the original `web-dev-exploration` scaffold folder).
 GitHub: **https://github.com/CaedusWins/pine-liquors-website** (public,
 owned by GitHub user `CaedusWins`).
-Branch: **`main` only** — no other branches exist or are needed yet,
-since there's no deployment pipeline complex enough to warrant them.
+Branches: `main` plus short-lived PR branches (deleted after merge) —
+see the QA process below.
 
 ```
 prototype/        static HTML/CSS/JS mockup — no build step, no runtime deps
@@ -201,10 +239,23 @@ prototype/        static HTML/CSS/JS mockup — no build step, no runtime deps
   site.webmanifest, icon.svg, icon-*.png   home-screen / favicon icons
   assets/web/     WebP size variants (generated — see scripts/)
 scripts/make-image-variants.ps1   regenerates assets/web/, og-image, icons
-theme/             placeholder WordPress theme (untouched since initial commit)
-  functions.php
-  style.css
-.github/workflows/ci.yml   CI: lint, php-lint, deploy-prototype (see below)
+  404.html        self-contained "page not found" for GitHub Pages
+theme/             WordPress theme "Pine Liquors & Spirits" v1.0.0
+  style.css        WP theme header + WordPress-only styles (pages, posts, 404)
+  functions.php    setup, enqueue, homepage <title>, body hours attributes
+  inc/store.php    store-detail defaults, pine_liquors_store() getter, helpers
+  inc/customizer.php   Appearance → Customize → Store details (22 settings)
+  inc/head.php     age-gate pre-paint script, meta/OG tags, JSON-LD, icons
+  inc/navigation.php   main menu (WP menu if assigned, else section links)
+  header.php / footer.php / front-page.php / singular.php / index.php / 404.php
+  site.css, site.js, assets/   COPIES of prototype files — never edit here
+  screenshot.png   theme preview shown in wp-admin
+scripts/sync_theme_assets.py   prototype → theme copy; --check used by CI
+scripts/build_theme_zip.py     makes dist/pine-liquors-theme.zip (gitignored)
+dev/docker-compose.yml + setup.sh   local WordPress on :8080 (dev/.env is
+                   gitignored, holds throwaway local passwords; see .env.example)
+docs/LAUNCH.md     hosting / domain / install checklist for go-live
+.github/workflows/ci.yml   CI: lint, php-lint, theme-sync, deploy-prototype
 package.json       dev-only lint tooling (html-validate, stylelint) — NOT
                    a dependency of the shipped site
 .htmlvalidate.json / .stylelintrc.json   lint configs
@@ -219,9 +270,13 @@ Runs on every push/PR to `main`:
 1. **`lint`** — `html-validate` on `prototype/index.html`, `stylelint`
    (stylelint-config-recommended — deliberately *not* -standard, which
    fights the BEM class naming used throughout) on `prototype/*.css`.
-2. **`php-lint`** — `php -l` over every file in `theme/*.php`.
-3. **`deploy-prototype`** — gated on the two jobs above passing; publishes
-   `prototype/` to GitHub Pages.
+2. **`php-lint`** — `php -l` over every `.php` file under `theme/`
+   (including `theme/inc/`).
+3. **`theme-sync`** — `python scripts/sync_theme_assets.py --check`: fails
+   if `theme/site.css`, `site.js` or `assets/` differ from the prototype.
+4. **`deploy-prototype`** — gated on the three jobs above passing (main
+   only); publishes `prototype/` to GitHub Pages. Actions are on
+   `checkout@v5` / `setup-node@v5` / `setup-python@v6` (Node 24).
 
 **Live prototype URL (auto-updates on every push to `main`):**
 **https://caeduswins.github.io/pine-liquors-website/**
@@ -426,10 +481,10 @@ business's site. Process going forward:
    nature of the category; revisit only if a specific mixer brand
    becomes worth naming.
 4. Fold in notes from the user's OneNote once shared.
-5. Eventually: port the settled design from `prototype/` into `theme/`
-   and provision the AWS EC2 hosting — not started yet. When porting,
-   carry over the mobile/SEO work above (JSON-LD, status script, image
-   variants → WordPress `srcset`, action bar).
+5. ~~Port the design into `theme/`.~~ **Done 2026-12-18** (theme v1.0.0).
+   **Still open: hosting + domain** — needs the owner's AWS account,
+   a domain and a payment decision. Step-by-step in `docs/LAUNCH.md`
+   (recommends Lightsail's WordPress blueprint over raw EC2).
 6. **When the real domain exists:** update the absolute URLs in
    `og:url`, `og:image` and the JSON-LD `url`/`image` in
    `prototype/index.html`, add a `<link rel="canonical">`, and decide
@@ -437,7 +492,8 @@ business's site. Process going forward:
    compete with the real site in Google.
 7. Link the "Read more on Google" button to the store's exact Google
    Business Profile / review URL (currently a Maps search for name +
-   address). Same link could power a "Leave us a review" button.
+   address). In WordPress this is now a setting (Customize → Store
+   details → Rating & reviews), so it's a paste, not a code change.
 8. Category cards are plain (non-link) cards until category pages or a
    product list exist — see the mobile pass notes.
 9. Not done yet, worth considering: a real-device check on iPhone Safari
