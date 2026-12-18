@@ -11,8 +11,9 @@ permissions:
   pages: write
   id-token: write
 
+# A newer push to the same branch/PR cancels the older run.
 concurrency:
-  group: pages
+  group: ci-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -47,10 +48,64 @@ jobs:
       # prototype's; fail if someone edited one side without re-syncing.
       - run: python scripts/sync_theme_assets.py --check
 
+  # Browser tests against the static site: desktop Chrome, Android Chrome,
+  # iPhone Safari (WebKit). See tests/e2e/.
+  e2e-static:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium webkit
+      - run: npm run test:e2e
+      - if: failure()
+        uses: actions/upload-artifact@v5
+        with:
+          name: playwright-report-static
+          path: playwright-report
+          retention-days: 14
+
+  # The same tests against a throwaway WordPress running the theme.
+  e2e-wordpress:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium webkit
+      - name: Start WordPress with the theme (dev/docker-compose.yml)
+        working-directory: dev
+        run: |
+          for v in DB_PASSWORD DB_ROOT_PASSWORD WP_ADMIN_PASSWORD; do
+            echo "$v=$(openssl rand -hex 16)"
+          done > .env
+          docker compose up -d --wait
+          timeout 180 sh -c 'until curl -s -o /dev/null http://127.0.0.1:8080/; do sleep 2; done'
+          docker compose run --rm wpcli sh /setup.sh
+      - run: npm run test:e2e:wp
+      - if: failure()
+        working-directory: dev
+        run: docker compose logs --tail 100 wordpress
+      - if: failure()
+        uses: actions/upload-artifact@v5
+        with:
+          name: playwright-report-wordpress
+          path: playwright-report
+          retention-days: 14
+
   deploy-prototype:
-    needs: [lint, php-lint, theme-sync]
+    needs: [lint, php-lint, theme-sync, e2e-static, e2e-wordpress]
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    concurrency:
+      group: pages
+      cancel-in-progress: false
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}

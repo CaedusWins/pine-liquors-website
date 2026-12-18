@@ -21,7 +21,12 @@ exist locally, both from after the rename. **This file is the only durable
 record of anything decided before that point** — raw chat history is not a
 fallback for pre-rename decisions the way it is for post-rename ones.
 
-Last updated: 2026-12-18 — age gate made fail-safe (works without
+Last updated: 2026-12-18 — **product complete; only hosting remains.**
+Cleanup + modernization pass: automated end-to-end browser tests
+(Playwright, `tests/e2e/`) run in CI against both the static site and a
+throwaway WordPress; stylesheet reorganized with design tokens; unused
+photos moved to `photos/`; two bugs fixed (see "Cleanup & e2e tests" under
+Direction). Before that: age gate made fail-safe (works without
 script.js), after the **WordPress theme v1.0.0** was built and tested (see
 "WordPress theme" under Direction; launch steps in `docs/LAUNCH.md`).
 Earlier the same day: prototype final polish (hours read from the page,
@@ -227,6 +232,48 @@ confirmed details came from:
     Customizer panel builds (3 sections, 22 settings). Not yet tested: a
     real host's upload limit for the ~11 MB zip (see LAUNCH.md for the
     workaround).
+- **Cleanup & e2e tests (2026-12-18).**
+  - **Browser tests:** Playwright, `tests/e2e/*.spec.js`, 50+ checks on
+    three browser projects: desktop Chrome 1280px, Pixel 7 (Android
+    Chrome) and iPhone 14 (WebKit, Safari's engine).
+    - Covered: the age gate (first visit, Yes remembered, No, and the gate
+      still working when the main script fails to load); the live status at
+      frozen Colorado times, including a visitor in Tokyo; the phone menu
+      and action bar; desktop nav; no console errors, broken images or
+      horizontal overflow; title, description, OG and JSON-LD; the branded
+      404; axe-core WCAG 2.1 AA checks on the page and the gate.
+    - One suite, two targets: `playwright.config.js` (static site, served
+      by `scripts/serve.js`) and `playwright.wordpress.config.js` (WordPress
+      at `WP_URL`, default `http://localhost:8080/`). CI runs both, and the
+      Pages deploy waits on them. The WordPress job starts
+      `dev/docker-compose.yml` with random throwaway passwords.
+    - The same command smoke-tests the live site after launch
+      (`docs/LAUNCH.md` §6).
+  - **Bugs the tests found (fixed):**
+    - After tapping "No" on the age gate, the buttons stayed visible
+      (`display:flex` overrode `hidden`). A global `[hidden]` rule fixes it.
+    - The phone link inside the "Looking for something specific?" sentence
+      was marked only by colour (WCAG 1.4.1). Links in running text
+      (`p > a:where(:not([class]))`) are now underlined.
+    - The meta description was 171 characters; it's now under 160 in both
+      targets.
+  - **Stylesheet:** a contents list at the top; numbered sections in page
+    order; colour tokens (`--on-gold`, `--open`, `--closed`, `--alert`,
+    `--gold-gradient`, `--header-offset`) instead of repeated hex values;
+    `color-scheme: dark`; `text-wrap: balance` on headings and `pretty` on
+    paragraphs; `svh` for the ambiance band. Same look; only the two fixes
+    above change visibly.
+  - **Script:** the live status also refreshes when a backgrounded phone
+    tab comes back into view.
+  - **Repo:**
+    - 18 unused store photos (about 9 MB) moved from `prototype/assets/` to
+      `photos/`, so they're no longer published.
+    - `.editorconfig` added (tabs for PHP, per WordPress standards).
+    - `package.json` is now `"type": "module"`, with one `npm run` script
+      per task (`serve`, `sync`, `check`, `build:theme`, ...).
+    - `npm audit` is clean; all advisories were in dev-only lint tooling.
+    - CI concurrency is now per branch (it used to be one group shared with
+      Pages, so runs could cancel each other); the deploy has its own lock.
 - **Repo visibility is public.** It started private; GitHub Pages does
   not work on private repos on the free GitHub plan, so — after
   confirming with the user — the repo was made public specifically to
@@ -262,11 +309,18 @@ theme/             WordPress theme "Pine Liquors & Spirits" v1.0.0
   site.css, site.js, assets/   COPIES of prototype files — never edit here
   screenshot.png   theme preview shown in wp-admin
 scripts/sync_theme_assets.py   prototype → theme copy; --check used by CI
+                   (also checks the inline age-gate script matches)
 scripts/build_theme_zip.py     makes dist/pine-liquors-theme.zip (gitignored)
+scripts/serve.js   zero-dependency static server (npm run serve, e2e tests)
+tests/e2e/         Playwright browser tests; helpers.js has shared setup
+playwright.config.js / playwright.wordpress.config.js   the two test targets
+photos/            unused store photos, kept but not published (README inside)
+.editorconfig      shared formatting rules
 dev/docker-compose.yml + setup.sh   local WordPress on :8080 (dev/.env is
                    gitignored, holds throwaway local passwords; see .env.example)
 docs/LAUNCH.md     hosting / domain / install checklist for go-live
-.github/workflows/ci.yml   CI: lint, php-lint, theme-sync, deploy-prototype
+.github/workflows/ci.yml   CI: lint, php-lint, theme-sync, e2e-static,
+                   e2e-wordpress, deploy-prototype
 package.json       dev-only lint tooling (html-validate, stylelint) — NOT
                    a dependency of the shipped site
 .htmlvalidate.json / .stylelintrc.json   lint configs
@@ -285,9 +339,15 @@ Runs on every push/PR to `main`:
    (including `theme/inc/`).
 3. **`theme-sync`** — `python scripts/sync_theme_assets.py --check`: fails
    if `theme/site.css`, `site.js` or `assets/` differ from the prototype.
-4. **`deploy-prototype`** — gated on the three jobs above passing (main
-   only); publishes `prototype/` to GitHub Pages. Actions are on
-   `checkout@v5` / `setup-node@v5` / `setup-python@v6` (Node 24).
+4. **`e2e-static`** — `npm run test:e2e`: Playwright tests against the
+   static site (desktop Chrome, Android Chrome, iPhone WebKit).
+5. **`e2e-wordpress`** — starts `dev/docker-compose.yml` with random
+   passwords, runs `dev/setup.sh`, then `npm run test:e2e:wp`. On failure
+   the HTML report is uploaded as an artifact (kept 14 days).
+6. **`deploy-prototype`** — gated on all five jobs above passing (main
+   only, its own `pages` concurrency lock); publishes `prototype/` to
+   GitHub Pages. Actions are on `checkout@v5` / `setup-node@v5` /
+   `setup-python@v6` / `upload-artifact@v5` (Node 24).
 
 **Live prototype URL (auto-updates on every push to `main`):**
 **https://caeduswins.github.io/pine-liquors-website/**
@@ -322,10 +382,11 @@ the *live* site after the fact — lint catches syntax errors, not "does this
 look right in a browser." That's not good enough now that this is a real
 business's site. Process going forward:
 
-1. **Always, before any push:** run `npm ci && npm run lint` locally (must
-   pass), and actually load `prototype/index.html` — e.g.
-   `npx serve prototype` or `python -m http.server` from that folder — and
-   look at the change in a real browser. Don't rely on lint alone; it
+1. **Always, before any push:** run `npm run check` locally (lint, theme
+   sync check and the browser tests; all must pass). If the theme changed,
+   also run `npm run test:e2e:wp` against the local Docker WordPress. Then
+   actually look at the change in a real browser (`npm run serve` →
+   http://127.0.0.1:8420). Don't rely on lint alone; it
    doesn't catch layout/visual regressions.
 2. **Trivial, single-line content-only fixes** (a typo, a price, a phone
    digit — no CSS/structural/image change) may still go straight to `main`
@@ -507,7 +568,8 @@ business's site. Process going forward:
    details → Rating & reviews), so it's a paste, not a code change.
 8. Category cards are plain (non-link) cards until category pages or a
    product list exist — see the mobile pass notes.
-9. Not done yet, worth considering: a real-device check on iPhone Safari
-   + Android Chrome (the pass was tested in Chrome's mobile emulation),
-   and holiday-hours support in `getStoreStatus()` if the store ever
+9. Partly done: the e2e tests now run in WebKit (Safari's engine) with
+   iPhone emulation as well as Android Chrome emulation. A check on a
+   physical iPhone and Android phone is still worth five minutes at
+   launch. Also still open: holiday-hours support in `getStoreStatus()` if the store ever
    closes or changes hours on holidays.

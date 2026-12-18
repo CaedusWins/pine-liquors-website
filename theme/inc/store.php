@@ -43,7 +43,7 @@ function pine_liquors_store_defaults() {
 		'cat_spirits'      => 'Whiskey, vodka, tequila, gin & more — featuring Hennessy, Grey Goose, Jameson & Elijah Craig.',
 		'cat_beer'         => 'Local Colorado craft & national favorites — Colorado Native, New Belgium Voodoo Ranger & Coors Banquet.',
 		'cat_mixers'       => 'Mixers, ice, and everything to round out your order.',
-		'meta_description' => 'Pine Liquors & Spirits — wine, spirits, beer & mixers on US Hwy 285 in Pine, CO. Open daily 11 AM – 7:30 PM. Friendly service and a serious selection. Call (303) 838-4278.',
+		'meta_description' => 'Wine, spirits, beer & mixers on US Hwy 285 in Pine, CO. Open daily 11 AM – 7:30 PM. Friendly service, a serious selection. Call (303) 838-4278.',
 	);
 }
 

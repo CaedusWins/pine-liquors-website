@@ -2,11 +2,22 @@
   "name": "pine-liquors-website",
   "version": "1.0.0",
   "private": true,
-  "description": "Website project for Pine Liquors & Spirits, a liquor store in Pine, Colorado. Target stack: WordPress, hosted on AWS EC2, with a custom theme.",
+  "description": "Pine Liquors & Spirits website: static design source (prototype/) and the WordPress theme (theme/).",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
+    "serve": "node scripts/serve.js prototype 8420",
     "lint:html": "html-validate prototype/index.html prototype/404.html",
     "lint:css": "stylelint \"prototype/**/*.css\"",
-    "lint": "npm run lint:html && npm run lint:css"
+    "lint": "npm run lint:html && npm run lint:css",
+    "sync": "python scripts/sync_theme_assets.py",
+    "sync:check": "python scripts/sync_theme_assets.py --check",
+    "test:e2e": "playwright test",
+    "test:e2e:wp": "playwright test -c playwright.wordpress.config.js",
+    "check": "npm run lint && npm run sync:check && npm run test:e2e",
+    "build:theme": "python scripts/build_theme_zip.py"
   },
   "repository": {
     "type": "git",
@@ -18,6 +29,8 @@
   },
   "homepage": "https://github.com/CaedusWins/pine-liquors-website#readme",
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.66.1",
     "html-validate": "^11.10.0",
     "stylelint": "^17.14.1",
     "stylelint-config-recommended": "^18.0.0"
