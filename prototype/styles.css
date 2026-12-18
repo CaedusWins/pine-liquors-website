@@ -1,4 +1,32 @@
+/*
+ * Pine Liquors & Spirits — site styles
+ *
+ * Single source of truth for the design. scripts/sync_theme_assets.py copies
+ * this file to theme/site.css for the WordPress theme; never edit that copy.
+ *
+ * Contents
+ *   1. Design tokens
+ *   2. Base & typography
+ *   3. Accessibility helpers
+ *   4. Motion (scroll reveal, reduced motion)
+ *   5. Age gate
+ *   6. Buttons & links
+ *   7. Header & navigation
+ *   8. Live store status
+ *   9. Hero
+ *  10. Sections (shared)
+ *  11. Category cards (bento grid)
+ *  12. Selection photo grid
+ *  13. Ambiance band
+ *  14. Hours & location
+ *  15. Reviews
+ *  16. Footer
+ *  17. Responsive (≤960, ≤800 incl. phone action bar, ≤560, ≤360, touch)
+ */
+
+/* ==== 1. Design tokens ==== */
 :root {
+  color-scheme: dark;
   --bg: #100d0c;
   --bg-alt: #1a1512;
   --surface: #221c18;
@@ -16,9 +44,20 @@
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
   --font-display: 'Fraunces', Georgia, 'Times New Roman', serif;
   --font-body: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+
+  --on-gold: #14110f;            /* text/icons on gold buttons */
+  --gold-gradient: linear-gradient(135deg, var(--gold-light), var(--gold));
+  --open: #6fcf97;               /* live status: open */
+  --closed: #d9826b;             /* live status: closed */
+  --alert: #e07a5f;              /* age-gate "under 21" message */
+  --header-offset: 72px;         /* sticky header height, for anchor jumps */
 }
 
-* { box-sizing: border-box; }
+/* ==== 2. Base & typography ==== */
+*, *::before, *::after { box-sizing: border-box; }
+
+/* The hidden attribute always wins over component display rules. */
+[hidden] { display: none !important; }
 
 html {
   scroll-behavior: smooth;
@@ -30,7 +69,7 @@ html {
 }
 
 /* Anchored sections land below the sticky header, not under it */
-section[id], footer[id] { scroll-margin-top: 72px; }
+section[id], footer[id] { scroll-margin-top: var(--header-offset); }
 
 ::-webkit-scrollbar { width: 10px; }
 ::-webkit-scrollbar-track { background: var(--bg); }
@@ -67,12 +106,22 @@ h1, h2, h3 {
   font-family: var(--font-display);
   font-weight: 400;
   margin: 0 0 0.5em;
+  text-wrap: balance;
 }
+
+::selection { background: var(--gold); color: var(--on-gold); }
 
 em { font-style: italic; color: var(--gold-light); }
 
-p { margin: 0 0 1em; }
+p { margin: 0 0 1em; text-wrap: pretty; }
 a { color: var(--gold-light); text-decoration: none; transition: color 0.15s ease; }
+/* Links inside running text are underlined, not just coloured (WCAG 1.4.1).
+   :where() keeps this low-specificity; a:hover below brightens the line. */
+p > a:where(:not([class])) {
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--gold-light) 45%, transparent);
+  text-underline-offset: 0.2em;
+}
 a:hover { text-decoration: underline; }
 
 .container {
@@ -81,7 +130,7 @@ a:hover { text-decoration: underline; }
   padding: 0 24px;
 }
 
-/* Accessibility helpers */
+/* ==== 3. Accessibility helpers ==== */
 .visually-hidden {
   position: absolute !important;
   width: 1px;
@@ -102,7 +151,7 @@ a:hover { text-decoration: underline; }
   padding: 10px 16px;
   border-radius: 8px;
   background: var(--gold-light);
-  color: #14110f;
+  color: var(--on-gold);
   font-weight: 600;
   transform: translateY(-150%);
   transition: transform 0.2s ease;
@@ -116,7 +165,8 @@ main:focus { outline: none; }
   border-radius: 4px;
 }
 
-/* Scroll-reveal — content is only hidden when JS is running to reveal it */
+/* ==== 4. Motion ====
+   Scroll-reveal: content is only hidden when JS is running to reveal it. */
 .js .reveal {
   opacity: 0;
   transform: translateY(28px);
@@ -135,7 +185,8 @@ main:focus { outline: none; }
   .status-dot { animation: none; }
 }
 
-/* Age gate — shown only while <html> has .age-pending (set in <head>) */
+/* ==== 5. Age gate ====
+   Shown only while <html> has .age-pending (set by the inline <head> script). */
 .age-gate {
   position: fixed;
   inset: 0;
@@ -178,10 +229,10 @@ main:focus { outline: none; }
 
 .age-gate__blocked {
   margin-top: 24px;
-  color: #e07a5f;
+  color: var(--alert);
 }
 
-/* Buttons */
+/* ==== 6. Buttons & links ==== */
 .btn {
   display: inline-block;
   padding: 13px 26px;
@@ -197,8 +248,8 @@ main:focus { outline: none; }
 .btn:focus-visible { border-radius: 999px; }
 
 .btn--gold {
-  background: linear-gradient(135deg, var(--gold-light), var(--gold));
-  color: #14110f;
+  background: var(--gold-gradient);
+  color: var(--on-gold);
   box-shadow: 0 8px 24px -8px rgba(205, 155, 74, 0.5);
 }
 .btn--gold:hover { box-shadow: 0 12px 28px -8px rgba(205, 155, 74, 0.65); }
@@ -234,7 +285,7 @@ main:focus { outline: none; }
   text-decoration: none;
 }
 
-/* Header */
+/* ==== 7. Header & navigation ==== */
 .header {
   position: sticky;
   top: 0;
@@ -328,32 +379,32 @@ main:focus { outline: none; }
 .nav-toggle[aria-expanded="true"] .nav-toggle__mid { opacity: 0; }
 .nav-toggle[aria-expanded="true"] .nav-toggle__bars::after { transform: translateY(-7px) rotate(-45deg); }
 
-/* Status dot */
+/* ==== 8. Live store status ====
+   Text is filled in by script.js from the hours on <body>. */
 .status-dot {
   display: inline-block;
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: #6fcf97;
-  box-shadow: 0 0 0 3px rgba(111, 207, 151, 0.2);
+  background: var(--open);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--open) 20%, transparent);
   margin-right: 8px;
   animation: pulse 2.4s ease-in-out infinite;
 }
 @keyframes pulse {
-  0%, 100% { box-shadow: 0 0 0 3px rgba(111, 207, 151, 0.2); }
-  50% { box-shadow: 0 0 0 6px rgba(111, 207, 151, 0.08); }
+  0%, 100% { box-shadow: 0 0 0 3px color-mix(in srgb, var(--open) 20%, transparent); }
+  50% { box-shadow: 0 0 0 6px color-mix(in srgb, var(--open) 8%, transparent); }
 }
 
-/* Live open/closed status (text set by script.js) */
 .store-status { display: inline-flex; align-items: center; }
 .store-status--inline { margin: 4px 0 0; color: var(--text-dim); font-size: 0.9rem; }
 .is-closed .status-dot {
-  background: #d9826b;
-  box-shadow: 0 0 0 3px rgba(217, 130, 107, 0.2);
+  background: var(--closed);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--closed) 20%, transparent);
   animation: none;
 }
 
-/* Hero */
+/* ==== 9. Hero ==== */
 .hero {
   position: relative;
   padding: 150px 0 120px;
@@ -473,7 +524,7 @@ main:focus { outline: none; }
   margin: 36px 0 0;
 }
 
-/* Hero glass info card */
+/* Glass info card (rating, today, address, phone) */
 .hero__card {
   background: linear-gradient(160deg, rgba(246, 241, 233, 0.07), rgba(246, 241, 233, 0.02));
   border: 1px solid var(--border-light);
@@ -515,132 +566,14 @@ main:focus { outline: none; }
 }
 .hero__card-facts dd { margin: 0; font-size: 0.95rem; }
 
-/* Sections */
+/* ==== 10. Sections (shared) ==== */
 .section { padding: 110px 0; position: relative; }
 .section--alt { background: var(--bg-alt); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
-.section h2 { font-size: clamp(1.9rem, 3vw, 2.4rem); font-weight: 500; letter-spacing: -0.01em; }
+.section h2,
+.ambiance__text h2 { font-size: clamp(1.9rem, 3vw, 2.4rem); font-weight: 500; letter-spacing: -0.01em; }
 .section__note { color: var(--text-dim); font-size: 0.85rem; font-style: italic; margin-top: 20px; }
 
-/* Full-bleed interior "ambiance" band */
-.ambiance {
-  --img: url("assets/web/interior-ambiance-1920.webp");
-  position: relative;
-  min-height: 48vh;
-  display: flex;
-  align-items: flex-end;
-  padding: 48px 0;
-  background:
-    radial-gradient(135% 105% at 50% 4%, transparent 46%, rgba(10, 8, 7, 0.38) 100%),
-    linear-gradient(to top, rgba(16, 13, 12, 0.94) 0%, rgba(16, 13, 12, 0.3) 46%, rgba(16, 13, 12, 0.55) 100%),
-    var(--img) 28% 38% / cover no-repeat;
-  border-top: 1px solid var(--border);
-  border-bottom: 1px solid var(--border);
-}
-.ambiance__text { max-width: 34ch; }
-.ambiance__text .eyebrow { color: var(--gold-light); }
-.ambiance__text h2 {
-  font-family: var(--font-display);
-  font-weight: 500;
-  font-size: clamp(1.9rem, 3vw, 2.4rem);
-  letter-spacing: -0.01em;
-  margin: 0 0 0.35em;
-}
-.ambiance__text p { color: var(--text-dim); margin: 0; }
-
-/* Storefront photo in the Location section */
-.location__storefront {
-  grid-column: 1 / -1;
-  margin: 8px 0 0;
-}
-.location__storefront img {
-  display: block;
-  width: 100%;
-  height: 340px;
-  object-fit: cover;
-  filter: contrast(1.05) saturate(1.08) brightness(0.97);
-  border-radius: var(--radius);
-  border: 1px solid var(--border-light);
-  box-shadow: var(--shadow);
-}
-.location__storefront figcaption {
-  margin-top: 12px;
-  color: var(--text-dim);
-  font-size: 0.85rem;
-}
-.location__storefront figcaption strong { color: var(--gold-light); }
-
-/* "A serious selection" photo band */
-.selection__lead {
-  color: var(--text-dim);
-  font-size: 1.05rem;
-  max-width: min(52ch, 100%);
-  margin: 16px 0 0;
-}
-.selection__grid {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 20px;
-  margin-top: 44px;
-  counter-reset: sel;
-}
-.selection__item {
-  position: relative;
-  margin: 0;
-  height: clamp(300px, 30vw, 400px);
-  border-radius: var(--radius);
-  overflow: hidden;
-  border: 1px solid var(--border);
-  counter-increment: sel;
-}
-.selection__item img {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  filter: contrast(1.08) saturate(1.12) brightness(0.94);
-  transition: transform 0.5s var(--ease);
-}
-.selection__item:hover img { transform: scale(1.05); }
-.selection__item::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  pointer-events: none;
-  background:
-    radial-gradient(130% 78% at 50% 0%, transparent 42%, rgba(10, 8, 7, 0.55) 100%),
-    linear-gradient(to top, rgba(10, 8, 7, 0.92) 0%, rgba(10, 8, 7, 0.12) 40%, transparent 62%);
-}
-.selection__item::before {
-  content: counter(sel, decimal-leading-zero);
-  position: absolute;
-  z-index: 2;
-  top: 12px;
-  left: 15px;
-  font-family: var(--font-display);
-  font-size: 0.8rem;
-  letter-spacing: 0.12em;
-  color: var(--gold-light);
-  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.85);
-}
-.selection__item figcaption {
-  position: absolute;
-  z-index: 2;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  padding: 28px 16px 15px;
-  font-size: 0.92rem;
-  font-weight: 600;
-  letter-spacing: 0.01em;
-  color: var(--text);
-}
-.selection__item:nth-child(3) img { object-position: center 26%; }
-
-/* Bento grid / cards */
+/* ==== 11. Category cards (bento grid) ==== */
 .bento {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -729,7 +662,99 @@ main:focus { outline: none; }
 .card h3 { font-size: 1.15rem; margin: 0 0 8px; }
 .card p { color: var(--text-dim); font-size: 0.9rem; margin: 0; }
 
-/* Location */
+/* ==== 12. Selection photo grid ("A serious selection") ==== */
+.selection__lead {
+  color: var(--text-dim);
+  font-size: 1.05rem;
+  max-width: min(52ch, 100%);
+  margin: 16px 0 0;
+}
+.selection__grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 20px;
+  margin-top: 44px;
+  counter-reset: sel;
+}
+.selection__item {
+  position: relative;
+  margin: 0;
+  height: clamp(300px, 30vw, 400px);
+  border-radius: var(--radius);
+  overflow: hidden;
+  border: 1px solid var(--border);
+  counter-increment: sel;
+}
+.selection__item img {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: contrast(1.08) saturate(1.12) brightness(0.94);
+  transition: transform 0.5s var(--ease);
+}
+.selection__item:hover img { transform: scale(1.05); }
+.selection__item::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    radial-gradient(130% 78% at 50% 0%, transparent 42%, rgba(10, 8, 7, 0.55) 100%),
+    linear-gradient(to top, rgba(10, 8, 7, 0.92) 0%, rgba(10, 8, 7, 0.12) 40%, transparent 62%);
+}
+.selection__item::before {
+  content: counter(sel, decimal-leading-zero);
+  position: absolute;
+  z-index: 2;
+  top: 12px;
+  left: 15px;
+  font-family: var(--font-display);
+  font-size: 0.8rem;
+  letter-spacing: 0.12em;
+  color: var(--gold-light);
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.85);
+}
+.selection__item figcaption {
+  position: absolute;
+  z-index: 2;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 28px 16px 15px;
+  font-size: 0.92rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: var(--text);
+}
+.selection__item:nth-child(3) img { object-position: center 26%; }
+
+/* ==== 13. Ambiance band (full-bleed interior photo) ==== */
+.ambiance {
+  --img: url("assets/web/interior-ambiance-1920.webp");
+  position: relative;
+  min-height: 48vh;
+  min-height: 48svh; /* stable on phones while the URL bar shows/hides */
+  display: flex;
+  align-items: flex-end;
+  padding: 48px 0;
+  background:
+    radial-gradient(135% 105% at 50% 4%, transparent 46%, rgba(10, 8, 7, 0.38) 100%),
+    linear-gradient(to top, rgba(16, 13, 12, 0.94) 0%, rgba(16, 13, 12, 0.3) 46%, rgba(16, 13, 12, 0.55) 100%),
+    var(--img) 28% 38% / cover no-repeat;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+.ambiance__text { max-width: 34ch; }
+.ambiance__text .eyebrow { color: var(--gold-light); }
+.ambiance__text h2 { margin: 0 0 0.35em; }
+.ambiance__text p { color: var(--text-dim); margin: 0; }
+
+/* ==== 14. Hours & location ==== */
 .location {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -775,7 +800,30 @@ main:focus { outline: none; }
   font-weight: 600;
 }
 
-/* Reviews */
+/* Storefront photo under the map */
+.location__storefront {
+  grid-column: 1 / -1;
+  margin: 8px 0 0;
+}
+/* stylelint-disable-next-line no-descending-specificity -- unrelated to .selection__item; both only style their own <img> */
+.location__storefront img {
+  display: block;
+  width: 100%;
+  height: 340px;
+  object-fit: cover;
+  filter: contrast(1.05) saturate(1.08) brightness(0.97);
+  border-radius: var(--radius);
+  border: 1px solid var(--border-light);
+  box-shadow: var(--shadow);
+}
+.location__storefront figcaption {
+  margin-top: 12px;
+  color: var(--text-dim);
+  font-size: 0.85rem;
+}
+.location__storefront figcaption strong { color: var(--gold-light); }
+
+/* ==== 15. Reviews ==== */
 .reviews { overflow: hidden; }
 .reviews__watermark {
   position: absolute;
@@ -833,7 +881,7 @@ main:focus { outline: none; }
 .review-card__author { color: var(--text-dim); font-size: 0.85rem; margin: 0; }
 .link-more { display: inline-block; margin-top: 8px; }
 
-/* Footer */
+/* ==== 16. Footer ==== */
 .footer {
   position: relative;
   padding: 56px 0;
@@ -860,7 +908,7 @@ main:focus { outline: none; }
 .footer__responsible { text-align: right; }
 .footer__copyright { margin-top: 12px; font-size: 0.8rem; }
 
-/* Responsive */
+/* ==== 17. Responsive ==== */
 @media (max-width: 960px) {
   .hero__grid { grid-template-columns: 1fr; gap: 48px; }
   .hero__card { max-width: 440px; }
@@ -975,11 +1023,11 @@ main:focus { outline: none; }
   .action-bar__item svg { width: 20px; height: 20px; fill: var(--gold-light); }
   .action-bar__item--primary {
     border-color: transparent;
-    background: linear-gradient(135deg, var(--gold-light), var(--gold));
-    color: #14110f;
+    background: var(--gold-gradient);
+    color: var(--on-gold);
   }
-  .action-bar__item--primary svg { fill: #14110f; }
-  .action-bar__item.is-closed svg { fill: #d9826b; }
+  .action-bar__item--primary svg { fill: var(--on-gold); }
+  .action-bar__item.is-closed svg { fill: var(--closed); }
   .nav-open .action-bar,
   .age-pending .action-bar { display: none; }
 }

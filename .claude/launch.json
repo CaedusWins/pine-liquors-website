@@ -3,8 +3,8 @@
   "configurations": [
     {
       "name": "prototype",
-      "runtimeExecutable": "python",
-      "runtimeArgs": ["-m", "http.server", "8420", "--directory", "prototype"],
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["scripts/serve.js", "prototype", "8420"],
       "port": 8420
     }
   ]

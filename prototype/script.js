@@ -1,3 +1,13 @@
+/*
+ * Pine Liquors & Spirits — site behaviour
+ *
+ * Single source of truth: scripts/sync_theme_assets.py copies this file to
+ * theme/site.js for the WordPress theme; never edit that copy.
+ *
+ * The page works without this file: the age gate lives in the inline <head>
+ * script, and all content is in the HTML. This adds the mobile menu, the
+ * live open/closed status and the motion effects.
+ */
 const root = document.documentElement;
 
 function initSite() {
@@ -114,6 +124,10 @@ function initStoreStatus() {
   };
   update();
   setInterval(update, 60 * 1000);
+  // Phones pause background tabs; refresh as soon as the page is seen again.
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') update();
+  });
 }
 
 /* ---------- Motion ---------- */

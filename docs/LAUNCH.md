@@ -69,13 +69,28 @@ also work. The theme is ordinary WordPress, so nothing is AWS-specific.
   data, and steps aside automatically if Yoast, Rank Math, AIOSEO or The
   SEO Framework is installed.
 
+## 6. Smoke-test the live site
+
+The automated browser tests can run against the real site. They only read
+pages and click the age gate; they change nothing. In PowerShell, from the
+repo folder:
+
+```powershell
+$env:WP_URL = "https://your-domain.com/"; npm run test:e2e:wp
+```
+
+Everything should pass. The "inner pages" test is skipped if the site has no
+`/about/` page.
+
 ## Updating the design later
 
-1. Change `prototype/` (the fast way to iterate), check it in a browser.
-2. `python scripts/sync_theme_assets.py` copies the CSS, JS and images into
-   `theme/` (CI fails if you forget).
-3. PR → merge → `python scripts/build_theme_zip.py` → upload the new zip
-   (WordPress offers "Replace current with uploaded").
+1. Change `prototype/` (the fast way to iterate) and preview it with
+   `npm run serve` at http://127.0.0.1:8420.
+2. `npm run sync` copies the CSS, JS and images into `theme/` (CI fails if
+   you forget).
+3. `npm run check` runs lint, the sync check and the browser tests.
+4. PR → merge → `npm run build:theme` → upload the new zip (WordPress
+   offers "Replace current with uploaded").
 
 ## Local testing
 
