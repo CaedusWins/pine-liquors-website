@@ -61,9 +61,27 @@ function initMobileNav() {
 }
 
 /* ---------- Live open / closed status ---------- */
-// Store hours: 11:00 AM – 7:30 PM, every day, in Colorado (Mountain) time —
+// Store hours come from <body data-hours-open="11:00" data-hours-close="19:30">
+// (24-hour "HH:MM", same every day) so the WordPress theme can fill them
+// from its settings. Status is always computed in Colorado (Mountain) time,
 // regardless of the visitor's own timezone.
-const HOURS = { open: 11 * 60, close: 19 * 60 + 30 };
+const toMinutes = (hhmm, fallback) => {
+  const m = /^(\d{1,2}):(\d{2})$/.exec(hhmm || '');
+  return m ? Number(m[1]) * 60 + Number(m[2]) : fallback;
+};
+const HOURS = {
+  open: toMinutes(document.body.dataset.hoursOpen, 11 * 60),
+  close: toMinutes(document.body.dataset.hoursClose, 19 * 60 + 30),
+};
+
+// 660 -> "11 AM", 1170 -> "7:30 PM"
+function formatTime(mins) {
+  const h = Math.floor(mins / 60) % 24;
+  const m = mins % 60;
+  const suffix = h < 12 ? 'AM' : 'PM';
+  const h12 = h % 12 || 12;
+  return `${h12}${m ? `:${String(m).padStart(2, '0')}` : ''}\u00a0${suffix}`;
+}
 
 function getStoreStatus(now = new Date()) {
   const parts = new Intl.DateTimeFormat('en-US', {
@@ -76,13 +94,13 @@ function getStoreStatus(now = new Date()) {
     const soon = HOURS.close - mins <= 30;
     return {
       open: true,
-      text: `${soon ? 'Closing soon' : 'Open now'} · closes 7:30 PM`,
+      text: `${soon ? 'Closing soon' : 'Open now'} · closes ${formatTime(HOURS.close)}`,
       short: soon ? 'Closing soon' : 'Open now',
     };
   }
   return {
     open: false,
-    text: `Closed · opens 11 AM ${mins < HOURS.open ? 'today' : 'tomorrow'}`,
+    text: `Closed · opens ${formatTime(HOURS.open)} ${mins < HOURS.open ? 'today' : 'tomorrow'}`,
     short: 'Closed now',
   };
 }

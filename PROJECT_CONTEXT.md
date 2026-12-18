@@ -21,7 +21,9 @@ exist locally, both from after the rename. **This file is the only durable
 record of anything decided before that point** — raw chat history is not a
 fallback for pre-rename decisions the way it is for post-rename ones.
 
-Last updated: 2026-12-17 (mobile + SEO + accessibility pass on branch
+Last updated: 2026-12-18 (prototype final polish: hours read from the page,
+map badge moved, 404 page, CI actions bumped to v5. Before that, 2026-12-17:
+mobile + SEO + accessibility pass on branch
 `feat/mobile-seo-polish` — see "Mobile / SEO / accessibility pass" under
 Direction below, and the new Open items #6–#9.)
 
@@ -128,8 +130,16 @@ confirmed details came from:
     today|tomorrow). Anything with `[data-status]`, `[data-status-text]`,
     `[data-status-short]` is updated every minute. The HTML fallback text
     is the neutral "Open daily · 11 AM – 7:30 PM" — the old hard-coded
-    "Open now" was wrong every evening. **If hours change, update `HOURS`
-    in `script.js`, the JSON-LD in `<head>`, and the visible text.**
+    "Open now" was wrong every evening. Since 2026-12-18 the script reads
+    the hours from `<body data-hours-open="11:00" data-hours-close="19:30">`
+    (24-hour) and formats the labels itself, so the WordPress theme can
+    fill them from its settings. **In the prototype, if hours change,
+    update those two attributes, the JSON-LD in `<head>`, and the visible
+    text.** The map's "Open now" badge sits top-right so it doesn't cover
+    Google's place card (top-left of the embed).
+  - `prototype/404.html` — self-contained branded "page not found"
+    (inline CSS/icon, absolute link home) because GitHub Pages serves it
+    for missing paths at any depth. Linted alongside `index.html`.
   - **Age gate:** now remembered for 30 days (`localStorage` key
     `pl-age-ok`, timestamp). A tiny inline `<head>` script adds
     `.age-pending` to `<html>` before first paint, so returning visitors

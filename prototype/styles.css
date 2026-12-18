@@ -758,10 +758,11 @@ main:focus { outline: none; }
   height: 100%;
   border: 0;
 }
+/* Top-right: Google's own place card sits top-left in the embed */
 .location__badge {
   position: absolute;
   top: 16px;
-  left: 16px;
+  right: 16px;
   z-index: 1;
   display: flex;
   align-items: center;

@@ -4,7 +4,7 @@
   "private": true,
   "description": "Website project for Pine Liquors & Spirits, a liquor store in Pine, Colorado. Target stack: WordPress, hosted on AWS EC2, with a custom theme.",
   "scripts": {
-    "lint:html": "html-validate prototype/index.html",
+    "lint:html": "html-validate prototype/index.html prototype/404.html",
     "lint:css": "stylelint \"prototype/**/*.css\"",
     "lint": "npm run lint:html && npm run lint:css"
   },
