@@ -9,10 +9,21 @@ export async function skipAgeGate(page) {
   await page.addInitScript(() => localStorage.setItem('pl-age-ok', String(Date.now())));
 }
 
-/** Freeze the clock at a time of day in Colorado (December = MST, UTC-7). */
-export async function setDenverTime(page, hhmm) {
+/** Freeze the clock at a time in Colorado, on a December 2026 day (MST, UTC-7). */
+export async function setDenverTime(page, hhmm, day = 18) {
   const [h, m] = hhmm.split(':').map(Number);
-  await page.clock.setFixedTime(new Date(Date.UTC(2026, 11, 18, h + 7, m)));
+  await page.clock.setFixedTime(new Date(Date.UTC(2026, 11, day, h + 7, m)));
+}
+
+/** Serve the page as if the store had set these closed dates. */
+export async function setClosedDates(page, dates) {
+  await page.route((url) => url.href === test.info().project.use.baseURL, async (route) => {
+    const response = await route.fetch();
+    const html = await response.text();
+    const body = html.replace(/data-closed-dates="[^"]*"/, `data-closed-dates="${dates}"`);
+    if (!body.includes(`data-closed-dates="${dates}"`)) throw new Error('page has no data-closed-dates attribute');
+    await route.fulfill({ response, body });
+  });
 }
 
 /** Matches the site's main script in either target (script.js / site.js). */

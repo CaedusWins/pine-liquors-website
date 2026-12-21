@@ -21,7 +21,11 @@ exist locally, both from after the rename. **This file is the only durable
 record of anything decided before that point** — raw chat history is not a
 fallback for pre-rename decisions the way it is for post-rename ones.
 
-Last updated: 2026-12-18 — **product complete; only hosting remains.**
+Last updated: 2026-12-21 — holiday closures added to the live status (theme
+v1.1.0; see "Holiday closures" under Direction). **No closed dates are set
+yet: the owner has to say which days the store closes.**
+
+Previously: 2026-12-18 — **product complete; only hosting remains.**
 Cleanup + modernization pass: automated end-to-end browser tests
 (Playwright, `tests/e2e/`) run in CI against both the static site and a
 throwaway WordPress; stylesheet reorganized with design tokens; unused
@@ -48,7 +52,7 @@ road sign is old signage from before a rebrand; **"Pine Liquors &
 Spirits" is the current, correct name**, confirmed by the user. Physical
 signage just hasn't caught up yet. Per the user, `road-sign-longs-liquor.jpg`
 is deliberately excluded from site use for now (shows the outdated name)
-— kept in `prototype/assets/` as a reference photo only, not wired into
+— kept in `photos/` as a reference photo only, not wired into
 any page. Revisit if/when the physical sign is updated.
 
 ## The business
@@ -74,8 +78,8 @@ confirmed details came from:
 
 ## Direction / decisions made
 
-- **Stack:** static HTML/CSS/JS prototype now, WordPress on AWS EC2 later
-  (not started — `theme/` is just a placeholder scaffold). Static-first
+- **Stack:** static HTML/CSS/JS prototype first, then a WordPress theme
+  (`theme/`, built 2026-12-18; hosting still to be set up). Static-first
   was chosen specifically to iterate on layout/branding faster than
   fighting a full WordPress environment.
 - **Branding:** modern/upscale (dark background + gold accents), chosen
@@ -274,6 +278,21 @@ confirmed details came from:
     - `npm audit` is clean; all advisories were in dev-only lint tooling.
     - CI concurrency is now per branch (it used to be one group shared with
       Pages, so runs could cancel each other); the deploy has its own lock.
+- **Holiday closures (2026-12-21, theme v1.1.0).** `<body data-closed-dates>`
+  lists whole days the store is closed: `12-25` repeats every year,
+  `2027-01-02` is that one day. The live status then reads "Closed today ·
+  opens 11 AM tomorrow", and the evening before it skips to the next open
+  day. In WordPress it's a Customizer field (Hours & contact → "Closed all
+  day on"); invalid dates are dropped on save.
+  - **Empty by default on purpose.** Which days the store closes is a
+    business fact for the owner. Colorado's ban on Christmas Day sales was
+    repealed (SB24-231, in effect from December 25, 2024), so opening that
+    day is legal and not something to assume either way.
+  - Dates rather than named holidays: no holiday-calendar code to maintain.
+    A moving holiday (Thanksgiving) is entered each year as a full date.
+  - Not covered: shortened hours on a holiday, and the static "Open daily"
+    text, which stays as is. Closures aren't in the JSON-LD either; set
+    holiday hours in the Google Business Profile as well.
 - **Repo visibility is public.** It started private; GitHub Pages does
   not work on private repos on the free GitHub plan, so — after
   confirming with the user — the repo was made public specifically to
@@ -298,11 +317,11 @@ prototype/        static HTML/CSS/JS mockup — no build step, no runtime deps
   assets/web/     WebP size variants (generated — see scripts/)
 scripts/make-image-variants.ps1   regenerates assets/web/, og-image, icons
   404.html        self-contained "page not found" for GitHub Pages
-theme/             WordPress theme "Pine Liquors & Spirits" v1.0.0
+theme/             WordPress theme "Pine Liquors & Spirits" v1.1.0
   style.css        WP theme header + WordPress-only styles (pages, posts, 404)
   functions.php    setup, enqueue, homepage <title>, body hours attributes
   inc/store.php    store-detail defaults, pine_liquors_store() getter, helpers
-  inc/customizer.php   Appearance → Customize → Store details (22 settings)
+  inc/customizer.php   Appearance → Customize → Store details (23 settings)
   inc/head.php     age-gate pre-paint script, meta/OG tags, JSON-LD, icons
   inc/navigation.php   main menu (WP menu if assigned, else section links)
   header.php / footer.php / front-page.php / singular.php / index.php / 404.php
@@ -441,8 +460,8 @@ business's site. Process going forward:
 
    **Dropped for looking unwelcoming:** `wine-beer-fridge.jpg` (half the
    frame is a bare, empty cooler) and `walk-in-cooler-beer-cases-2.jpg`
-   (stained diamond-plate floor, half-empty wire racks). Both still in
-   `prototype/assets/` under their original names, just not referenced.
+   (stained diamond-plate floor, half-empty wire racks). Both are in
+   `photos/` under their original names.
 
    **New "ambiance" band:** a full-bleed interior section (`.ambiance`
    in CSS, markup between `#shop` and `#location` in `index.html`) using
@@ -456,7 +475,7 @@ business's site. Process going forward:
    featured products/brands when ready" note under the Shop grid; the
    categories now name real brands and use real photos.
 
-   Still-unused photos from the first batch in `prototype/assets/`:
+   Still-unused photos from the first batch, now in `photos/`:
    `storefront-exterior.jpg`, `checkout-counter-shooters.jpg`,
    `walk-in-cooler-beer-cases-1.jpg`, `liquor-wall-vodka-office.jpg`,
    `whiskey-wall-cigarettes-office.jpg` (best views of the hand-painted
@@ -536,8 +555,8 @@ business's site. Process going forward:
      so they sit above the new `.card__image::before` overlay; the icon
      also gained a `drop-shadow`.
 
-   Committed-but-unused from the second batch (available in
-   `assets/`, descriptive names): `boxed-wine-endcap.jpg`,
+   Committed-but-unused from the second batch (now in
+   `photos/`, descriptive names): `boxed-wine-endcap.jpg`,
    `cooler-singles-and-soda.jpg`, `cooler-wine-and-sodas.jpg`,
    `gin-endcap.jpg`, `interior-entry-mural.jpg`,
    `interior-mural-cooler-wall.jpg`, `liqueur-aisle-depth.jpg`,
@@ -571,5 +590,6 @@ business's site. Process going forward:
 9. Partly done: the e2e tests now run in WebKit (Safari's engine) with
    iPhone emulation as well as Android Chrome emulation. A check on a
    physical iPhone and Android phone is still worth five minutes at
-   launch. Also still open: holiday-hours support in `getStoreStatus()` if the store ever
-   closes or changes hours on holidays.
+   launch. Holiday closures: **built 2026-12-21**, but the owner still has to
+   give the dates (Christmas, Thanksgiving, New Year's Day?). In the
+   prototype they go in `data-closed-dates` on `<body>`.
