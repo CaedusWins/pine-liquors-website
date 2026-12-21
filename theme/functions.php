@@ -9,7 +9,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'PINE_LIQUORS_VERSION', '1.0.0' );
+define( 'PINE_LIQUORS_VERSION', '1.1.0' );
 
 require get_template_directory() . '/inc/store.php';
 require get_template_directory() . '/inc/customizer.php';
@@ -98,12 +98,13 @@ function pine_liquors_front_page_title( $title ) {
 add_filter( 'pre_get_document_title', 'pine_liquors_front_page_title' );
 
 /**
- * Body attributes the front-end script reads (store hours, 24-hour HH:MM).
+ * Body attributes the front-end script reads (store hours, 24-hour HH:MM, and closed dates).
  */
 function pine_liquors_body_data_attributes() {
 	printf(
-		' data-hours-open="%s" data-hours-close="%s"',
+		' data-hours-open="%s" data-hours-close="%s" data-closed-dates="%s"',
 		esc_attr( pine_liquors_store( 'hours_open' ) ),
-		esc_attr( pine_liquors_store( 'hours_close' ) )
+		esc_attr( pine_liquors_store( 'hours_close' ) ),
+		esc_attr( pine_liquors_store( 'closed_dates' ) )
 	);
 }

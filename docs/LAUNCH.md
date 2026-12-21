@@ -48,7 +48,8 @@ also work. The theme is ordinary WordPress, so nothing is AWS-specific.
   launch**.
 - **Appearance → Customize → Store details**: check the hours, phone,
   address and rating. The defaults are the confirmed Google Business
-  Profile details. Paste the store's real Google reviews link into
+  Profile details. Check **Closed all day on**: it starts with Christmas
+  (`12-25`); add any other holidays the store closes. Paste the store's real Google reviews link into
   *Rating & reviews → Link to the Google reviews*.
 - **Appearance → Customize → Site Identity → Site Icon**: optional. The
   theme already ships a pine-tree icon.

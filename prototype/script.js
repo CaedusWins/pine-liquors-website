@@ -91,14 +91,27 @@ function formatTime(mins) {
   return `${h12}${m ? `:${String(m).padStart(2, '0')}` : ''}\u00a0${suffix}`;
 }
 
+// Whole-day closures from <body data-closed-dates="12-25, 2027-01-02">:
+// "MM-DD" repeats every year, "YYYY-MM-DD" is that one day.
+const CLOSED_DATES = new Set((document.body.dataset.closedDates || '').split(/[\s,]+/).filter(Boolean));
+
+function isClosedDate(day) {
+  const iso = day.toISOString().slice(0, 10);
+  return CLOSED_DATES.has(iso) || CLOSED_DATES.has(iso.slice(5));
+}
+
 function getStoreStatus(now = new Date()) {
   const parts = new Intl.DateTimeFormat('en-US', {
-    timeZone: 'America/Denver', hour: 'numeric', minute: 'numeric', hourCycle: 'h23',
+    timeZone: 'America/Denver', year: 'numeric', month: 'numeric', day: 'numeric',
+    hour: 'numeric', minute: 'numeric', hourCycle: 'h23',
   }).formatToParts(now);
   const get = (type) => Number(parts.find((p) => p.type === type).value);
   const mins = get('hour') * 60 + get('minute');
+  // Colorado calendar day, `offset` days from today (held as a UTC date).
+  const dayAt = (offset) => new Date(Date.UTC(get('year'), get('month') - 1, get('day') + offset));
+  const closedToday = isClosedDate(dayAt(0));
 
-  if (mins >= HOURS.open && mins < HOURS.close) {
+  if (!closedToday && mins >= HOURS.open && mins < HOURS.close) {
     const soon = HOURS.close - mins <= 30;
     return {
       open: true,
@@ -106,11 +119,16 @@ function getStoreStatus(now = new Date()) {
       short: soon ? 'Closing soon' : 'Open now',
     };
   }
-  return {
-    open: false,
-    text: `Closed · opens ${formatTime(HOURS.open)} ${mins < HOURS.open ? 'today' : 'tomorrow'}`,
-    short: 'Closed now',
-  };
+
+  const label = closedToday ? 'Closed today' : 'Closed';
+  const short = closedToday ? 'Closed today' : 'Closed now';
+  // Next opening: skip closed dates, looking at most a week ahead.
+  let next = !closedToday && mins < HOURS.open ? 0 : 1;
+  while (next < 7 && isClosedDate(dayAt(next))) next += 1;
+  if (next === 7) return { open: false, text: label, short };
+  const when = ['today', 'tomorrow'][next]
+    || dayAt(next).toLocaleDateString('en-US', { weekday: 'long', timeZone: 'UTC' });
+  return { open: false, text: `${label} · opens ${formatTime(HOURS.open)} ${when}`, short };
 }
 
 function initStoreStatus() {

@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { skipAgeGate, setDenverTime } from './helpers.js';
+import { skipAgeGate, setClosedDates, setDenverTime } from './helpers.js';
 
 // Hours are 11:00–19:30 every day (the defaults in both targets). The status
 // is computed in Colorado time whatever the visitor's own timezone.
@@ -29,6 +29,33 @@ test.describe('Live open/closed status', () => {
       expect(closedMarks > 0).toBe(!c.open);
     });
   }
+
+  // December 2026: the 24th is a Thursday, the 25th a Friday.
+  const closures = [
+    { name: 'closed all day on a yearly date', dates: '12-25', day: 25, time: '12:00', text: 'Closed today · opens 11 AM tomorrow' },
+    { name: 'the evening before skips the closed day', dates: '12-25', day: 24, time: '20:00', text: 'Closed · opens 11 AM Saturday' },
+    { name: 'two closed days in a row', dates: '12-25, 2026-12-26', day: 25, time: '09:00', text: 'Closed today · opens 11 AM Sunday' },
+    { name: 'a date in another year does not count', dates: '2027-12-25', day: 25, time: '12:00', text: 'Open now · closes 7:30 PM' },
+    { name: 'a normal day is unaffected', dates: '12-25', day: 24, time: '12:00', text: 'Open now · closes 7:30 PM' },
+  ];
+  for (const c of closures) {
+    test(`holiday closures: ${c.name}`, async ({ page }) => {
+      await skipAgeGate(page);
+      await setClosedDates(page, c.dates);
+      await setDenverTime(page, c.time, c.day);
+      await page.goto('');
+      await expect(page.locator('[data-status-text]').first()).toHaveText(c.text);
+      const closedMarks = await page.locator('[data-status].is-closed').count();
+      expect(closedMarks > 0).toBe(c.text.startsWith('Closed'));
+    });
+  }
+
+  test('the store is closed on Christmas Day as shipped', async ({ page }) => {
+    await skipAgeGate(page);
+    await setDenverTime(page, '12:00', 25);
+    await page.goto('');
+    await expect(page.locator('[data-status-text]').first()).toHaveText('Closed today · opens 11 AM tomorrow');
+  });
 
   test('the visitor\'s own timezone does not matter', async ({ browser }) => {
     const context = await browser.newContext({ timezoneId: 'Asia/Tokyo' });

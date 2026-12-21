@@ -28,6 +28,25 @@ function pine_liquors_sanitize_time( $value, $setting ) {
 }
 
 /**
+ * Sanitize the closed-dates list: keeps real MM-DD / YYYY-MM-DD dates, drops
+ * anything else, and returns them comma-separated.
+ *
+ * @param string $value Input, separated by commas, spaces or new lines.
+ * @return string
+ */
+function pine_liquors_sanitize_dates( $value ) {
+	$dates = array();
+	foreach ( preg_split( '/[\s,]+/', (string) $value, -1, PREG_SPLIT_NO_EMPTY ) as $date ) {
+		// 2000 was a leap year, so a yearly 02-29 is accepted.
+		if ( preg_match( '/^(?:(\d{4})-)?(\d{2})-(\d{2})$/', $date, $m )
+			&& checkdate( (int) $m[2], (int) $m[3], '' === $m[1] ? 2000 : max( 1, (int) $m[1] ) ) ) {
+			$dates[] = $date;
+		}
+	}
+	return implode( ', ', array_unique( $dates ) );
+}
+
+/**
  * Sanitize a rating between 0 and 5 with one decimal.
  *
  * @param string $value Input.
@@ -77,6 +96,7 @@ function pine_liquors_customize_register( $wp_customize ) {
 	$fields = array(
 		'hours_open'       => array( 'pine_store_contact', __( 'Opens at (24-hour, e.g. 11:00)', 'pine-liquors' ), 'text', 'pine_liquors_sanitize_time', __( 'Same hours every day. Used for the live “Open now / Closed” status, in Colorado time.', 'pine-liquors' ) ),
 		'hours_close'      => array( 'pine_store_contact', __( 'Closes at (24-hour, e.g. 19:30)', 'pine-liquors' ), 'text', 'pine_liquors_sanitize_time', '' ),
+		'closed_dates'     => array( 'pine_store_contact', __( 'Closed all day on', 'pine-liquors' ), 'textarea', 'pine_liquors_sanitize_dates', __( 'Holidays, separated by commas. 12-25 repeats every year; 2027-01-02 is that one day. The live status shows “Closed today”.', 'pine-liquors' ) ),
 		'phone'            => array( 'pine_store_contact', __( 'Phone number', 'pine-liquors' ), 'text', 'sanitize_text_field', '' ),
 		'street'           => array( 'pine_store_contact', __( 'Street address', 'pine-liquors' ), 'text', 'sanitize_text_field', '' ),
 		'city'             => array( 'pine_store_contact', __( 'City', 'pine-liquors' ), 'text', 'sanitize_text_field', '' ),

@@ -29,6 +29,7 @@ function pine_liquors_store_defaults() {
 		'postal'           => '80470',
 		'hours_open'       => '11:00',
 		'hours_close'      => '19:30',
+		'closed_dates'     => '12-25',
 		'rating'           => '4.1',
 		'review_count'     => '26',
 		'reviews_url'      => 'https://www.google.com/maps/search/?api=1&query=Pine+Liquors+%26+Spirits+67348+US+Hwy+285+Pine+CO+80470',
@@ -57,6 +58,9 @@ function pine_liquors_store( $key ) {
 	$defaults = pine_liquors_store_defaults();
 	$default  = isset( $defaults[ $key ] ) ? $defaults[ $key ] : '';
 	$value    = get_theme_mod( 'pine_' . $key, $default );
+	if ( 'closed_dates' === $key ) {
+		return (string) $value; // Blank is a real choice here: no closures.
+	}
 	return ( '' === trim( (string) $value ) ) ? $default : (string) $value;
 }
 
