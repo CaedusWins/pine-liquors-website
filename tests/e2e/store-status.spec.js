@@ -50,6 +50,13 @@ test.describe('Live open/closed status', () => {
     });
   }
 
+  test('the store is closed on Christmas Day as shipped', async ({ page }) => {
+    await skipAgeGate(page);
+    await setDenverTime(page, '12:00', 25);
+    await page.goto('');
+    await expect(page.locator('[data-status-text]').first()).toHaveText('Closed today · opens 11 AM tomorrow');
+  });
+
   test('the visitor\'s own timezone does not matter', async ({ browser }) => {
     const context = await browser.newContext({ timezoneId: 'Asia/Tokyo' });
     const page = await context.newPage();

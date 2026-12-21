@@ -22,8 +22,8 @@ record of anything decided before that point** — raw chat history is not a
 fallback for pre-rename decisions the way it is for post-rename ones.
 
 Last updated: 2026-12-21 — holiday closures added to the live status (theme
-v1.1.0; see "Holiday closures" under Direction). **No closed dates are set
-yet: the owner has to say which days the store closes.**
+v1.1.0; see "Holiday closures" under Direction). **Christmas Day is set
+as closed every year (confirmed by the user 2026-12-21).**
 
 Previously: 2026-12-18 — **product complete; only hosting remains.**
 Cleanup + modernization pass: automated end-to-end browser tests
@@ -284,10 +284,11 @@ confirmed details came from:
   opens 11 AM tomorrow", and the evening before it skips to the next open
   day. In WordPress it's a Customizer field (Hours & contact → "Closed all
   day on"); invalid dates are dropped on save.
-  - **Empty by default on purpose.** Which days the store closes is a
-    business fact for the owner. Colorado's ban on Christmas Day sales was
-    repealed (SB24-231, in effect from December 25, 2024), so opening that
-    day is legal and not something to assume either way.
+  - **Set to `12-25`** (closed Christmas, confirmed by the user 2026-12-21).
+    It's the store's choice, not the law: Colorado's ban on Christmas Day
+    sales was repealed (SB24-231, in effect from December 25, 2024). Other
+    holidays are unconfirmed, so none are listed. Unlike other Customizer
+    fields, clearing this one means "no closures", not "back to default".
   - Dates rather than named holidays: no holiday-calendar code to maintain.
     A moving holiday (Thanksgiving) is entered each year as a full date.
   - Not covered: shortened hours on a holiday, and the static "Open daily"
@@ -590,6 +591,6 @@ business's site. Process going forward:
 9. Partly done: the e2e tests now run in WebKit (Safari's engine) with
    iPhone emulation as well as Android Chrome emulation. A check on a
    physical iPhone and Android phone is still worth five minutes at
-   launch. Holiday closures: **built 2026-12-21**, but the owner still has to
-   give the dates (Christmas, Thanksgiving, New Year's Day?). In the
+   launch. Holiday closures: **built 2026-12-21**, with Christmas
+   set. Still to confirm: Thanksgiving and New Year's Day. In the
    prototype they go in `data-closed-dates` on `<body>`.
