@@ -22,8 +22,9 @@ record of anything decided before that point** — raw chat history is not a
 fallback for pre-rename decisions the way it is for post-rename ones.
 
 Last updated: 2026-12-21 — holiday closures added to the live status (theme
-v1.1.0; see "Holiday closures" under Direction). **Christmas Day is set
-as closed every year (confirmed by the user 2026-12-21).**
+v1.1.1; see "Holiday closures" under Direction). **Christmas Day and
+New Year's Day are set as closed every year (confirmed by the user
+2026-12-21).**
 
 Previously: 2026-12-18 — **product complete; only hosting remains.**
 Cleanup + modernization pass: automated end-to-end browser tests
@@ -284,9 +285,10 @@ confirmed details came from:
   opens 11 AM tomorrow", and the evening before it skips to the next open
   day. In WordPress it's a Customizer field (Hours & contact → "Closed all
   day on"); invalid dates are dropped on save.
-  - **Set to `12-25`** (closed Christmas, confirmed by the user 2026-12-21).
-    It's the store's choice, not the law: Colorado's ban on Christmas Day
-    sales was repealed (SB24-231, in effect from December 25, 2024). Other
+  - **Set to `12-25, 01-01`** (Christmas and New Year's Day, confirmed by
+    the user 2026-12-21). Closing on Christmas is the store's choice, not
+    the law: Colorado's ban on Christmas Day sales was repealed
+    (SB24-231, in effect from December 25, 2024). Other
     holidays are unconfirmed, so none are listed. Unlike other Customizer
     fields, clearing this one means "no closures", not "back to default".
   - Dates rather than named holidays: no holiday-calendar code to maintain.
@@ -318,7 +320,7 @@ prototype/        static HTML/CSS/JS mockup — no build step, no runtime deps
   assets/web/     WebP size variants (generated — see scripts/)
 scripts/make-image-variants.ps1   regenerates assets/web/, og-image, icons
   404.html        self-contained "page not found" for GitHub Pages
-theme/             WordPress theme "Pine Liquors & Spirits" v1.1.0
+theme/             WordPress theme "Pine Liquors & Spirits" v1.1.1
   style.css        WP theme header + WordPress-only styles (pages, posts, 404)
   functions.php    setup, enqueue, homepage <title>, body hours attributes
   inc/store.php    store-detail defaults, pine_liquors_store() getter, helpers
@@ -592,5 +594,5 @@ business's site. Process going forward:
    iPhone emulation as well as Android Chrome emulation. A check on a
    physical iPhone and Android phone is still worth five minutes at
    launch. Holiday closures: **built 2026-12-21**, with Christmas
-   set. Still to confirm: Thanksgiving and New Year's Day. In the
+   and New Year's Day set. Still to confirm: Thanksgiving. In the
    prototype they go in `data-closed-dates` on `<body>`.

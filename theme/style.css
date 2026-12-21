@@ -3,7 +3,7 @@ Theme Name: Pine Liquors & Spirits
 Theme URI: https://github.com/CaedusWins/pine-liquors-website
 Author: Pine Liquors & Spirits
 Description: Custom one-page theme for Pine Liquors & Spirits in Pine, Colorado. Store details (hours, phone, address, reviews, category blurbs) are edited under Appearance → Customize → Store details. The front-end design lives in site.css / site.js, synced from the repo's prototype/ by scripts/sync_theme_assets.py — edit the prototype, then re-sync; don't edit site.css or site.js here by hand.
-Version: 1.1.0
+Version: 1.1.1
 Requires at least: 6.4
 Requires PHP: 8.0
 License: Proprietary — all rights reserved

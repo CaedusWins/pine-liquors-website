@@ -9,7 +9,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'PINE_LIQUORS_VERSION', '1.1.0' );
+define( 'PINE_LIQUORS_VERSION', '1.1.1' );
 
 require get_template_directory() . '/inc/store.php';
 require get_template_directory() . '/inc/customizer.php';
