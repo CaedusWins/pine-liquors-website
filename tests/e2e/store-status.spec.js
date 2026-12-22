@@ -50,12 +50,15 @@ test.describe('Live open/closed status', () => {
     });
   }
 
-  test('the store is closed on Christmas Day as shipped', async ({ page }) => {
-    await skipAgeGate(page);
-    await setDenverTime(page, '12:00', 25);
-    await page.goto('');
-    await expect(page.locator('[data-status-text]').first()).toHaveText('Closed today · opens 11 AM tomorrow');
-  });
+  // Day 32 of December is January 1.
+  for (const [name, day] of [['Christmas Day', 25], ['New Year\'s Day', 32]]) {
+    test(`the store is closed on ${name} as shipped`, async ({ page }) => {
+      await skipAgeGate(page);
+      await setDenverTime(page, '12:00', day);
+      await page.goto('');
+      await expect(page.locator('[data-status-text]').first()).toHaveText('Closed today · opens 11 AM tomorrow');
+    });
+  }
 
   test('the visitor\'s own timezone does not matter', async ({ browser }) => {
     const context = await browser.newContext({ timezoneId: 'Asia/Tokyo' });
