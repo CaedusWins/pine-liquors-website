@@ -21,10 +21,17 @@ exist locally, both from after the rename. **This file is the only durable
 record of anything decided before that point** — raw chat history is not a
 fallback for pre-rename decisions the way it is for post-rename ones.
 
-Last updated: 2026-12-21 — holiday closures added to the live status (theme
-v1.1.1; see "Holiday closures" under Direction). **Christmas Day and
-New Year's Day are set as closed every year (confirmed by the user
-2026-12-21).**
+Last updated: 2026-12-28 — **holiday closures are finished, merged and
+live.** Christmas Day and New Year's Day show as closed every year
+(confirmed by the user 2026-12-21; theme v1.1.1; see "Holiday closures"
+under Direction). Shipped in PR #7 (Christmas, 2026-12-21) and PR #8 (New
+Year's, 2026-12-22, merge commit `2f6e5f2`). After the second deploy the
+browser suite passed against the live site (68 passed, 7 skipped as not
+applicable). The user chose on 2026-12-28 to leave the holiday setup as it
+is.
+
+**Where things stand:** the site and theme are complete, with no open PRs or
+issues. What's left is the launch: hosting and a domain (Open items #5–#7).
 
 Previously: 2026-12-18 — **product complete; only hosting remains.**
 Cleanup + modernization pass: automated end-to-end browser tests
@@ -212,7 +219,7 @@ confirmed details came from:
   - **Editable store details:** `inc/store.php` holds defaults (the
     confirmed GBP facts) and `pine_liquors_store( $key )`; every template
     reads through it. Customizer panel *Store details* has 3 sections /
-    22 settings: hours (24-hour HH:MM, validated; invalid input keeps
+    23 settings (22 at v1.0.0): hours (24-hour HH:MM, validated; invalid input keeps
     the old value), phone, address, rating (clamped 0–5), review count,
     Google reviews link, two featured reviews, hero line, four category
     blurbs, meta description. Hours flow to the body `data-hours-*`
@@ -279,7 +286,7 @@ confirmed details came from:
     - `npm audit` is clean; all advisories were in dev-only lint tooling.
     - CI concurrency is now per branch (it used to be one group shared with
       Pages, so runs could cancel each other); the deploy has its own lock.
-- **Holiday closures (2026-12-21, theme v1.1.0).** `<body data-closed-dates>`
+- **Holiday closures (2026-12-21, theme v1.1.0; New Year's added in v1.1.1).** `<body data-closed-dates>`
   lists whole days the store is closed: `12-25` repeats every year,
   `2027-01-02` is that one day. The live status then reads "Closed today ·
   opens 11 AM tomorrow", and the evening before it skips to the next open
@@ -422,6 +429,18 @@ business's site. Process going forward:
    nothing goes live until the PR is actually merged. Merge only once CI is
    green **and** step 1's local visual check passed. Delete the branch after
    merging.
+
+   For the merge itself (used for PRs #7 and #8):
+   - Check a fresh clone of the exact commit: every referenced file is in
+     git with the same upper/lower case (GitHub Pages is case-sensitive,
+     Windows isn't), the JSON-LD parses, and the page works at 320, 375,
+     768, 900 and 1280 px, on a first visit, on a return visit and without
+     JavaScript.
+   - Merge only the commit CI passed:
+     `gh pr merge <n> --merge --match-head-commit <full sha>`. On a PR,
+     `deploy-prototype` shows as skipped; that's expected.
+   - After the deploy (PR #8 took just under 3 minutes), confirm the live
+     page changed and run the browser suite against the live URL.
 4. **If something still slips through:** `git revert <commit>` + push is the
    fast undo — GitHub Pages redeploys automatically within ~30–60s of the
    next push to `main`. Fast recovery is a safety net, not a substitute for
@@ -593,6 +612,9 @@ business's site. Process going forward:
 9. Partly done: the e2e tests now run in WebKit (Safari's engine) with
    iPhone emulation as well as Android Chrome emulation. A check on a
    physical iPhone and Android phone is still worth five minutes at
-   launch. Holiday closures: **built 2026-12-21**, with Christmas
-   and New Year's Day set. Still to confirm: Thanksgiving. In the
-   prototype they go in `data-closed-dates` on `<body>`.
+   launch.
+10. ~~Holiday closures.~~ **Done 2026-12-22**, live with Christmas and New
+    Year's Day. Left as is by the user (2026-12-28). Thanksgiving is
+    unconfirmed, so it shows as a normal open day; if the store closes, add
+    that year's date (2027: `2027-11-25`) to `data-closed-dates` on `<body>`
+    in the prototype, and to the theme default in `theme/inc/store.php`.
