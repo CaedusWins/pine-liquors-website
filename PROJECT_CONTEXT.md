@@ -21,7 +21,13 @@ exist locally, both from after the rename. **This file is the only durable
 record of anything decided before that point** — raw chat history is not a
 fallback for pre-rename decisions the way it is for post-rename ones.
 
-Last updated: 2026-12-28 — **holiday closures are finished, merged and
+Last updated: 2026-12-29 — **pre-launch check** (theme v1.1.2). Looking at
+the pages, not just the tests, turned up layout faults, now fixed; see
+"Pre-launch check" under Direction. `docs/LAUNCH.md` now compares hosts at
+current prices and recommends **Cloudflare Pages with the static site** over
+WordPress. That is a recommendation; the owner hasn't chosen yet.
+
+Previously: 2026-12-28 — **holiday closures are finished, merged and
 live.** Christmas Day and New Year's Day show as closed every year
 (confirmed by the user 2026-12-21; theme v1.1.1; see "Holiday closures"
 under Direction). Shipped in PR #7 (Christmas, 2026-12-21) and PR #8 (New
@@ -31,7 +37,8 @@ applicable). The user chose on 2026-12-28 to leave the holiday setup as it
 is.
 
 **Where things stand:** the site and theme are complete, with no open PRs or
-issues. What's left is the launch: hosting and a domain (Open items #5–#7).
+issues other than the pre-launch check's. What's left is the launch: hosting
+and a domain (Open items #5–#7).
 
 Previously: 2026-12-18 — **product complete; only hosting remains.**
 Cleanup + modernization pass: automated end-to-end browser tests
@@ -303,6 +310,23 @@ confirmed details came from:
   - Not covered: shortened hours on a holiday, and the static "Open daily"
     text, which stays as is. Closures aren't in the JSON-LD either; set
     holiday hours in the Google Business Profile as well.
+- **Pre-launch check (2026-12-29, theme v1.1.2).** Fixed in both targets:
+  - Above 800px the Wine card's name and text were pushed out of the card
+    (photo at `height: 100%`). Cards are now flex columns, and a test checks
+    that all card text is inside its card.
+  - The last category card spans two columns, so the grid has no empty cell.
+  - The Wine photo is zoomed in on the wine shelves; it mostly showed a
+    Fireball whisky display. A real wine-only photo would be better.
+  - Descenders in the hero headline were clipped by the line-reveal mask.
+  - The "Come on in" band lines up with the other sections and has a darker
+    backing behind its text. axe doesn't measure contrast over photos, so
+    look at such text yourself.
+  - The storefront crop now includes the OPEN sign its caption mentions.
+  - The static site's copyright year follows the Colorado date (script);
+    WordPress uses `wp_date`, so it no longer turns over early in UTC.
+  - `404.html` links to `/`, and to the subfolder only on `github.io`, so it
+    works on the real domain.
+  - `docs/screenshots/` holds the before/after images.
 - **Repo visibility is public.** It started private; GitHub Pages does
   not work on private repos on the free GitHub plan, so — after
   confirming with the user — the repo was made public specifically to
@@ -327,7 +351,7 @@ prototype/        static HTML/CSS/JS mockup — no build step, no runtime deps
   assets/web/     WebP size variants (generated — see scripts/)
 scripts/make-image-variants.ps1   regenerates assets/web/, og-image, icons
   404.html        self-contained "page not found" for GitHub Pages
-theme/             WordPress theme "Pine Liquors & Spirits" v1.1.1
+theme/             WordPress theme "Pine Liquors & Spirits" v1.1.2
   style.css        WP theme header + WordPress-only styles (pages, posts, 404)
   functions.php    setup, enqueue, homepage <title>, body hours attributes
   inc/store.php    store-detail defaults, pine_liquors_store() getter, helpers
@@ -347,7 +371,8 @@ photos/            unused store photos, kept but not published (README inside)
 .editorconfig      shared formatting rules
 dev/docker-compose.yml + setup.sh   local WordPress on :8080 (dev/.env is
                    gitignored, holds throwaway local passwords; see .env.example)
-docs/LAUNCH.md     hosting / domain / install checklist for go-live
+docs/LAUNCH.md     hosting comparison and go-live checklist
+docs/screenshots/  before/after images for the pre-launch PR
 .github/workflows/ci.yml   CI: lint, php-lint, theme-sync, e2e-static,
                    e2e-wordpress, deploy-prototype
 package.json       dev-only lint tooling (html-validate, stylelint) — NOT
@@ -595,9 +620,9 @@ business's site. Process going forward:
    becomes worth naming.
 4. Fold in notes from the user's OneNote once shared.
 5. ~~Port the design into `theme/`.~~ **Done 2026-12-18** (theme v1.0.0).
-   **Still open: hosting + domain** — needs the owner's AWS account,
-   a domain and a payment decision. Step-by-step in `docs/LAUNCH.md`
-   (recommends Lightsail's WordPress blueprint over raw EC2).
+   **Still open: hosting + domain** — the owner's choice of host, an
+   account and a domain. Options, prices and steps in `docs/LAUNCH.md`
+   (recommends Cloudflare Pages; Lightsail or SiteGround for WordPress).
 6. **When the real domain exists:** update the absolute URLs in
    `og:url`, `og:image` and the JSON-LD `url`/`image` in
    `prototype/index.html`, add a `<link rel="canonical">`, and decide

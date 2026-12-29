@@ -19,7 +19,7 @@ $pine_tel = pine_liquors_phone_tel();
 				</div>
 				<div class="footer__responsible">
 					<p><?php esc_html_e( 'Please drink responsibly. Must be 21+ to purchase.', 'pine-liquors' ); ?></p>
-					<p class="footer__copyright">&copy; <?php echo esc_html( gmdate( 'Y' ) . ' ' . pine_liquors_store( 'name' ) ); ?>. <?php esc_html_e( 'All rights reserved.', 'pine-liquors' ); ?></p>
+					<p class="footer__copyright">&copy; <?php echo esc_html( wp_date( 'Y' ) . ' ' . pine_liquors_store( 'name' ) ); ?>. <?php esc_html_e( 'All rights reserved.', 'pine-liquors' ); ?></p>
 				</div>
 			</div>
 		</footer>
