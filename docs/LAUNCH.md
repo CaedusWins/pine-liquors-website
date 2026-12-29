@@ -30,14 +30,17 @@ GitHub [doesn't allow it as free hosting for an online business](https://docs.gi
 
 ## 2. Confirm the business facts
 
-- [ ] Open 11:00 AM – 7:30 PM every day, winter included.
+- [ ] Open 11:00 AM – 7:30 PM every day (Google shows the same hours, and
+      closed on New Year's Day).
 - [ ] Closed on Christmas and New Year's Day only. Thanksgiving currently
       shows as a normal open day.
-- [ ] The rating and review count still match Google (the site says 4.1 and
-      26 reviews).
+- [x] Rating and review count match Google: 4.1 and 27 on 2026-12-29. Check
+      again on launch day.
 - [ ] The brands named on the category cards are still carried.
-- [ ] The exact Google reviews link (Google Business Profile → Ask for
-      reviews, or Share). "Read more on Google" opens a Maps search until then.
+- [x] "Read more on Google" opens the store's own Google listing.
+- [ ] Google's listing leads with a photo of a restaurant dining room. Replace
+      the cover photo in the Google Business Profile, for example with the
+      storefront photo.
 - [ ] The 3-star review is one of the two featured. Keep it, or pick another.
 
 ## 3. Launch on Cloudflare Pages (recommended)
@@ -68,7 +71,6 @@ GitHub [doesn't allow it as free hosting for an online business](https://docs.gi
 - [ ] Take down the GitHub Pages preview so Google doesn't see two copies:
       remove the `deploy-prototype` job. The owner turns Pages off in the
       repo's Settings → Pages.
-- [ ] Set the "Read more on Google" link.
 - [ ] Run the browser tests against the live address (section 6), and open it
       on a real iPhone and Android phone. Check that the Google map loads.
 
@@ -108,8 +110,7 @@ from their setup wizard.
 - **Appearance → Customize → Store details**: check the hours, phone,
   address and rating. The defaults are the confirmed Google Business
   Profile details. Check **Closed all day on**: it starts with Christmas
-  and New Year's Day (`12-25, 01-01`); add any other holidays the store closes. Paste the store's real Google reviews link into
-  *Rating & reviews → Link to the Google reviews*.
+  and New Year's Day (`12-25, 01-01`); add any other holidays the store closes.
 - **Posts and Pages**: delete the "Hello world!" post and "Sample Page" that
   WordPress adds, so Google doesn't list them.
 - **Appearance → Customize → Site Identity → Site Icon**: optional. The

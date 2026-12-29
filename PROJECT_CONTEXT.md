@@ -78,7 +78,7 @@ confirmed details came from:
 
 - **Address:** 67348 US Hwy 285, Pine, CO 80470
 - **Phone:** (303) 838-4278
-- **Rating:** 4.1★, 26 Google reviews
+- **Rating:** 4.1★, 27 Google reviews (checked 2026-12-29)
 - **Hours:** **confirmed** — 11:00 AM – 7:30 PM, all 7 days of the week
   (same hours every day). Live in `prototype/index.html` as of
   2026-08-25.
@@ -326,6 +326,10 @@ confirmed details came from:
     WordPress uses `wp_date`, so it no longer turns over early in UTC.
   - `404.html` links to `/`, and to the subfolder only on `github.io`, so it
     works on the real domain.
+  - **Get Directions led to Golden Pine Chinese**, which shares the address.
+    Directions and the map now ask for the store by name plus address, and a
+    test keeps it that way. "Read more on Google" opens the store's exact
+    listing (`maps?cid=9533997674279434704`).
   - `docs/screenshots/` holds the before/after images.
 - **Repo visibility is public.** It started private; GitHub Pages does
   not work on private repos on the free GitHub plan, so — after
@@ -628,10 +632,9 @@ business's site. Process going forward:
    `prototype/index.html`, add a `<link rel="canonical">`, and decide
    whether the GitHub Pages prototype should get `noindex` so it doesn't
    compete with the real site in Google.
-7. Link the "Read more on Google" button to the store's exact Google
-   Business Profile / review URL (currently a Maps search for name +
-   address). In WordPress this is now a setting (Customize → Store
-   details → Rating & reviews), so it's a paste, not a code change.
+7. ~~Link "Read more on Google" to the store's exact Google listing.~~
+   **Done 2026-12-29.** Still to do by the owner: the Google listing's cover
+   photo shows a restaurant dining room, not the store.
 8. Category cards are plain (non-link) cards until category pages or a
    product list exist — see the mobile pass notes.
 9. Partly done: the e2e tests now run in WebKit (Safari's engine) with

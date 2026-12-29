@@ -39,6 +39,18 @@ test.describe('Homepage health', () => {
     expect(gap, 'empty space after the last card').toBeLessThan(2);
   });
 
+  test('map links name the store, not just the address it shares', async ({ page }) => {
+    await skipAgeGate(page);
+    await page.goto('');
+    const urls = await page.locator('a[href*="/maps/dir/"], .location__map-frame').evaluateAll((els) =>
+      els.map((el) => el.getAttribute('href') || el.getAttribute('src')));
+    expect(urls.length).toBeGreaterThanOrEqual(4);
+    for (const url of urls) {
+      const params = new URL(url).searchParams;
+      expect(params.get('destination') || params.get('q')).toMatch(/^Pine Liquors & Spirits 67348 US Hwy 285/);
+    }
+  });
+
   test('the copyright year follows the Colorado date', async ({ page }) => {
     test.skip(target() === 'wordpress', 'WordPress prints the year on the server');
     await skipAgeGate(page);

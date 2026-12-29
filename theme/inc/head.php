@@ -157,7 +157,7 @@ function pine_liquors_structured_data() {
 			'postalCode'      => pine_liquors_store( 'postal' ),
 			'addressCountry'  => 'US',
 		),
-		'hasMap'                    => 'https://www.google.com/maps/search/?api=1&query=' . rawurlencode( pine_liquors_store( 'name' ) . ' ' . pine_liquors_address_line() ),
+		'hasMap'                    => 'https://www.google.com/maps/search/?api=1&query=' . pine_liquors_maps_query(),
 		'openingHoursSpecification' => array(
 			array(
 				'@type'     => 'OpeningHoursSpecification',

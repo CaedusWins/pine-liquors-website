@@ -31,8 +31,8 @@ function pine_liquors_store_defaults() {
 		'hours_close'      => '19:30',
 		'closed_dates'     => '12-25, 01-01',
 		'rating'           => '4.1',
-		'review_count'     => '26',
-		'reviews_url'      => 'https://www.google.com/maps/search/?api=1&query=Pine+Liquors+%26+Spirits+67348+US+Hwy+285+Pine+CO+80470',
+		'review_count'     => '27',
+		'reviews_url'      => 'https://www.google.com/maps?cid=9533997674279434704',
 		'review1_text'     => 'Great customer service and extremely friendly staff!',
 		'review1_author'   => 'M.',
 		'review1_stars'    => '5',
@@ -102,21 +102,31 @@ function pine_liquors_address_line() {
 }
 
 /**
+ * What to ask Google Maps for: the name as well as the address, because
+ * another business shares the building and the address alone finds that one.
+ *
+ * @return string URL-encoded.
+ */
+function pine_liquors_maps_query() {
+	return rawurlencode( pine_liquors_store( 'name' ) . ' ' . pine_liquors_address_line() );
+}
+
+/**
  * Google Maps driving-directions link to the store.
  *
  * @return string
  */
 function pine_liquors_directions_url() {
-	return 'https://www.google.com/maps/dir/?api=1&destination=' . rawurlencode( pine_liquors_address_line() );
+	return 'https://www.google.com/maps/dir/?api=1&destination=' . pine_liquors_maps_query();
 }
 
 /**
- * Google Maps embed URL for the store's address.
+ * Google Maps embed URL for the store.
  *
  * @return string
  */
 function pine_liquors_map_embed_url() {
-	return 'https://www.google.com/maps?q=' . rawurlencode( pine_liquors_address_line() ) . '&output=embed';
+	return 'https://www.google.com/maps?q=' . pine_liquors_maps_query() . '&output=embed';
 }
 
 /**
