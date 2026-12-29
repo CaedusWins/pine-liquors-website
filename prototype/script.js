@@ -17,6 +17,7 @@ function initSite() {
   initHeaderScroll();
   initMobileNav();
   initStoreStatus();
+  initCopyrightYear();
   initScrollReveal();
   if (!reduceMotion) initCountUp();
   if (!reduceMotion && canHover) {
@@ -146,6 +147,12 @@ function initStoreStatus() {
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible') update();
   });
+}
+
+// Static site only; the WordPress theme prints the year itself.
+function initCopyrightYear() {
+  const year = new Date().toLocaleDateString('en-US', { year: 'numeric', timeZone: 'America/Denver' });
+  document.querySelectorAll('[data-year]').forEach((el) => { el.textContent = year; });
 }
 
 /* ---------- Motion ---------- */

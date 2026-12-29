@@ -6,8 +6,8 @@
 <title>Page not found — Pine Liquors &amp; Spirits</title>
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#100d0c">
-<!-- GitHub Pages serves this file for any missing path at any depth, so it
-     is self-contained (inline CSS, inline icon) and links home absolutely. -->
+<!-- The host serves this file for any missing path at any depth, so it is
+     self-contained (inline CSS, inline icon) and links home absolutely. -->
 <style>
   * { box-sizing: border-box; }
   html, body { margin: 0; height: 100%; }
@@ -53,8 +53,12 @@
     <p class="brand">PINE LIQUORS &amp; SPIRITS</p>
     <h1>This page wandered off.</h1>
     <p>We couldn't find what you were looking for — but the store's right where it's always been, off Hwy&nbsp;285.</p>
-    <a class="btn" href="/pine-liquors-website/">Back to the homepage</a>
+    <a id="home" class="btn" href="/">Back to the homepage</a>
     <p class="phone">Or call <a href="tel:+13038384278">(303)&nbsp;838&#8209;4278</a></p>
   </main>
+<script>
+  // The GitHub Pages preview lives in a subfolder; the real domain does not.
+  if (/\.github\.io$/.test(location.hostname)) document.getElementById('home').href = '/pine-liquors-website/';
+</script>
 </body>
 </html>

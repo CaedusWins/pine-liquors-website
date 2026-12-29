@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
-import { skipAgeGate, watchForErrors, loadAllImages, target } from './helpers.js';
+import { skipAgeGate, setDenverTime, watchForErrors, loadAllImages, target } from './helpers.js';
 
 test.describe('Homepage health', () => {
   test('no errors, no broken images, nothing wider than the screen', async ({ page }) => {
@@ -17,6 +17,48 @@ test.describe('Homepage health', () => {
     expect(overflow, 'horizontal overflow in px').toBeLessThanOrEqual(0);
 
     expect(errors).toEqual([]);
+  });
+
+  test('every category card shows its name and text, and leaves no gap', async ({ page }) => {
+    await skipAgeGate(page);
+    await page.goto('');
+    const cards = page.locator('.bento .card');
+    await expect(cards).toHaveCount(4);
+    const hidden = await cards.evaluateAll((els) => els.flatMap((card) => {
+      const box = card.getBoundingClientRect();
+      return [...card.querySelectorAll('h3, p')]
+        .filter((el) => el.getBoundingClientRect().bottom > box.bottom)
+        .map((el) => el.textContent.trim());
+    }));
+    expect(hidden, 'text cut off by its card').toEqual([]);
+    const slack = await cards.first().evaluate((card) =>
+      card.getBoundingClientRect().bottom - card.lastElementChild.getBoundingClientRect().bottom);
+    expect(slack, 'empty space under the feature card text').toBeLessThan(3);
+    const gap = await page.locator('.bento').evaluate((grid) =>
+      grid.getBoundingClientRect().right - grid.lastElementChild.getBoundingClientRect().right);
+    expect(gap, 'empty space after the last card').toBeLessThan(2);
+  });
+
+  test('map links name the store, not just the address it shares', async ({ page }) => {
+    await skipAgeGate(page);
+    await page.goto('');
+    const urls = await page.locator('a[href*="/maps/dir/"], .location__map-frame').evaluateAll((els) =>
+      els.map((el) => el.getAttribute('href') || el.getAttribute('src')));
+    expect(urls.length).toBeGreaterThanOrEqual(4);
+    for (const url of urls) {
+      const params = new URL(url).searchParams;
+      expect(params.get('destination') || params.get('q')).toMatch(/^Pine Liquors & Spirits 67348 US Hwy 285/);
+    }
+  });
+
+  test('the copyright year follows the Colorado date', async ({ page }) => {
+    test.skip(target() === 'wordpress', 'WordPress prints the year on the server');
+    await skipAgeGate(page);
+    for (const [day, year] of [[31, '2026'], [32, '2027']]) {
+      await setDenverTime(page, '20:00', day);
+      await page.goto('');
+      await expect(page.locator('.footer__copyright')).toContainText(`© ${year} `);
+    }
   });
 
   test('search and sharing basics are in place', async ({ page }) => {
@@ -70,6 +112,7 @@ test.describe('Other pages', () => {
     expect(res.status()).toBe(404);
     await expect(page.getByRole('heading', { level: 1 })).toContainText('This page wandered off');
     await expect(page.getByRole('link', { name: /homepage/i })).toBeVisible();
+    await expect(page.getByRole('link', { name: /homepage/i })).toHaveAttribute('href', /^(https?:\/\/[^/]+)?\/$/);
   });
 
   test('inner pages use the site header, with menu links back to the homepage', async ({ page }) => {
